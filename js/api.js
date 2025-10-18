@@ -39,7 +39,7 @@ async function searchMealByIngre(ingredient) {
 // Get meal by id
 async function getMealById(meal_id) {
   try {
-    const respone = await fetch(`${BASE_URL}/lookup.php?i=${meal_id}`)
+    const respone = await fetch(`${BASE_URL}/lookup.php?i=${idMeal}`)
     const data = await respone.json()
     if (!data.meals) return null
     return data.meals[0]
