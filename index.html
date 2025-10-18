@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="./styles/style.css">
+    <title>ReciFlow</title>
+</head>
+<body>
+    <div class="container">
+        <header class="heading">
+            <h1 id="brand-name">ReciFlow 🌊</h1>
+            <h3 id="brand-slogan">Recipes Flow, Meal Decisions Go</h3>
+        </header>
+
+        <section class="select-section">
+            <div class="button-area">
+                <button id="btn-random" type="button">Random Meal</button>
+                <button id="btn-search-name" type="button">Search By Name</button>
+                <button id="btn-search-ingre" type="button">Search By Ingredient</button>
+            </div>
+
+            <div class="random-area">
+                <button id="btn-get-random" type="button">Get Random Meal</button>
+            </div>
+
+            <div class="search-area search-meal hidden">
+                <input type="text" id="search-input-name" placeholder="Enter a meal, Example: Soup...">
+                <button id="btn-search-name-action">Search</button>
+            </div>
+
+            <div class="search-area search-ingredient hidden">
+                <input type="text" id="search-input-ingre" placeholder="Enter a ingredient, Example: Chicken...">
+                <button id="btn-search-ingre-action">Search</button>
+            </div>
+        </section>
+    </div>
+
+    <section class="results-section">
+        <div class="meal-list" id="meal-list">
+
+        </div>
+            
+        <!-- <p class="error-message">Can't find any meal...</p> -->
+    </section>
+
+    <div id="meal-modal" class="modal hidden">
+        <div class="modal-content">
+            <span id="modal-close">&times;</span>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <script src="./js/api.js"></script>
+    <script src="./js/ui.js"></script>
+</body>
+</html>
