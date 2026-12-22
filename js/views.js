@@ -76,9 +76,9 @@ function youtubeEmbedUrl(value) {
     return 'https://www.youtube.com/embed/' + videoId;
 }
 
-export function renderMeals(container, meals, kitchen = false) {
+export function renderMeals(container, meals) {
     const cards = meals.map((meal, index) => {
-        const featured = kitchen && index < 2;
+        const featured = meals.length > 1 && index < 2;
         const card = document.createElement('button');
         card.type = 'button';
         card.className = featured ? 'meal-card featured-card' : 'meal-card';

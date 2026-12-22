@@ -1,5 +1,4 @@
 import { randomMeals, searchMealsByName, searchMealsByIngredient, getMealById } from './api.js';
-import { loadKitchenMeals } from './kitchen.js';
 import { renderMeals, renderMealDetail } from './views.js';
 
 const mealList = document.querySelector('#meal-list');
@@ -7,6 +6,7 @@ const resultsTitle = document.querySelector('#results-title');
 const resultsCount = document.querySelector('#results-count');
 const resultsStatus = document.querySelector('#results-status');
 const resultsRetry = document.querySelector('#results-retry');
+const idleMessage = resultsStatus.textContent;
 const pantryOptions = document.querySelector('#pantry-options');
 const modal = document.querySelector('#meal-modal');
 const modalBody = document.querySelector('#modal-body');
@@ -23,7 +23,6 @@ const controls = {
 };
 
 let activeMode = 'name';
-let resultsView = 'kitchen';
 let resultsRequest;
 let detailRequest;
 let detailTrigger;
@@ -61,25 +60,35 @@ function setPantrySelection(ingredient) {
     }
 }
 
-async function loadResults(options) {
-    const { view, title, requestMeals, emptyMessage, pantryIngredient } = options;
+function resetResults(title = 'Recipes', pantryIngredient = '') {
     resultsRequest?.abort();
-    const request = new AbortController();
-    resultsRequest = request;
-    resultsView = view;
+    resultsRequest = undefined;
     closeDetail();
     mealList.replaceChildren();
-    mealList.setAttribute('aria-busy', 'true');
+    mealList.setAttribute('aria-busy', 'false');
     resultsTitle.textContent = title;
     resultsCount.textContent = '';
     setPantrySelection(pantryIngredient);
+}
+
+function showIdleResults() {
+    resetResults();
+    setStatus(resultsStatus, resultsRetry, idleMessage);
+}
+
+async function loadResults(options) {
+    const { title, requestMeals, emptyMessage, pantryIngredient } = options;
+    resetResults(title, pantryIngredient ?? null);
+    const request = new AbortController();
+    resultsRequest = request;
+    mealList.setAttribute('aria-busy', 'true');
     setStatus(resultsStatus, resultsRetry, 'Loading recipes…');
 
     try {
         const meals = await requestMeals(request.signal);
         if (resultsRequest !== request) return;
 
-        renderMeals(mealList, meals, view === 'kitchen');
+        renderMeals(mealList, meals);
         const count = meals.length;
         resultsCount.textContent = count ? count + (count === 1 ? ' dish' : ' dishes') : '';
         setStatus(resultsStatus, resultsRetry, count ? '' : emptyMessage);
@@ -94,20 +103,9 @@ async function loadResults(options) {
     }
 }
 
-function showKitchen() {
-    loadResults({
-        view: 'kitchen',
-        title: 'From the Test Kitchen',
-        requestMeals: loadKitchenMeals,
-        emptyMessage: 'No Test Kitchen recipes are available right now.',
-        pantryIngredient: '',
-    });
-}
-
 function showRandom() {
     setMode('random');
     loadResults({
-        view: 'random',
         title: 'Tonight’s Pick',
         requestMeals: randomMeals,
         emptyMessage: 'No meal suggestion is available.',
@@ -116,7 +114,6 @@ function showRandom() {
 
 function showSearch(query, searchMeals, pantryIngredient) {
     loadResults({
-        view: 'search',
         title: 'Search Results',
         requestMeals: signal => searchMeals(query, signal),
         emptyMessage: 'No recipes found for “' + query + '”.',
@@ -158,8 +155,7 @@ for (const [mode, { button }] of Object.entries(controls)) {
     button.addEventListener('click', () => {
         if (mode === activeMode) return;
         setMode(mode);
-        // A pending search belongs to its original mode. The kitchen works in all modes.
-        if (resultsView !== 'kitchen') showKitchen();
+        showIdleResults();
     });
 }
 
@@ -185,7 +181,7 @@ pantryOptions.addEventListener('click', event => {
     const ingredient = option.dataset.ingredient;
     if (!ingredient) {
         setMode('name');
-        showKitchen();
+        showIdleResults();
         return;
     }
 
@@ -207,5 +203,3 @@ modal.addEventListener('cancel', event => {
 modal.addEventListener('click', event => {
     if (event.target === modal) closeDetail();
 });
-
-showKitchen();
