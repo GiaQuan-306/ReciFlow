@@ -1,6 +1,6 @@
 const MAX_MEAL_LABELS = 4;
 
-function textElement(tag, text, className) {
+export function textElement(tag, text, className) {
     const element = document.createElement(tag);
     element.textContent = text;
     if (className) element.className = className;
@@ -17,7 +17,7 @@ function parseHttpsUrl(value) {
     }
 }
 
-function mealImage(meal, layout) {
+export function mealImage(meal, layout) {
     const url = parseHttpsUrl(meal.imageUrl);
     if (!url || !['www.themealdb.com', 'themealdb.com'].includes(url.hostname)) return null;
 
@@ -38,7 +38,7 @@ function mealImage(meal, layout) {
         const sizeByLayout = {
             card: '(max-width: 560px) calc(100vw - 2rem), (max-width: 992px) 46vw, 300px',
             featured: '(max-width: 560px) calc(100vw - 2rem), (max-width: 992px) 39vw, 300px',
-            detail: '(max-width: 560px) calc(100vw - 4rem), 500px',
+            detail: '(max-width: 832px) calc(100vw - 2rem), 40vw',
         };
         image.sizes = sizeByLayout[layout];
         image.srcset = [
@@ -58,7 +58,7 @@ function mealImage(meal, layout) {
     return image;
 }
 
-function youtubeEmbedUrl(value) {
+export function youtubeEmbedUrl(value) {
     const url = parseHttpsUrl(value);
     if (!url) return null;
 
@@ -78,7 +78,7 @@ function youtubeEmbedUrl(value) {
     return 'https://www.youtube.com/embed/' + videoId;
 }
 
-function mealLabels(meal) {
+export function mealLabels(meal) {
     const group = document.createElement('span');
     group.className = 'meal-labels';
 

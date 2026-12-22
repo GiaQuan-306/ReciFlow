@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="See the ingredients, measurements and cooking instructions for a ReciFlow recipe.">
+    <link rel="icon" type="image/png" sizes="32x32" href="./images/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="./images/favicon-16x16.png">
+    <link rel="icon" type="image/x-icon" href="./images/favicon.ico">
+    <link rel="preload" href="./styles/fonts/merriweather-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="./styles/style.css">
+    <link rel="stylesheet" href="./styles/recipe.css">
+    <title>Recipe Details | ReciFlow</title>
+</head>
+<body class="recipe-page">
+    <a class="skip-link" href="#main-content">Skip to recipe</a>
+    <header class="site-header">
+        <div class="page-shell header-content">
+            <div class="site-brand">
+                <a id="brand-name" href="./index.html">ReciFlow</a>
+                <p id="brand-slogan">Recipes Flow, Meal Decisions Go</p>
+            </div>
+            <a class="back-to-recipes" id="back-to-recipes" href="./index.html">
+                <span aria-hidden="true">←</span> Back to Recipes
+            </a>
+        </div>
+    </header>
+
+    <main class="page-shell recipe-main" id="main-content" tabindex="-1">
+        <p id="recipe-status" class="request-status" role="status">Loading recipe…</p>
+        <button id="recipe-retry" class="retry-button" type="button" hidden>Try again</button>
+        <article class="recipe-layout" id="recipe" aria-labelledby="meal-name" hidden></article>
+    </main>
+
+    <script type="module" src="./js/recipe.js"></script>
+</body>
+</html>
