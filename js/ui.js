@@ -1,5 +1,5 @@
-import { randomMeals, searchMealsByName, searchMealsByIngredient, getMealById } from './api.js';
-import { renderMeals, renderMealDetail } from './views.js';
+import { randomMeals, searchMealsByName, searchMealsByIngredient, getMealById, saveRecipeForNavigation } from './api.js';
+import { renderMeals } from './views.js';
 
 const mealList = document.querySelector('#meal-list');
 const resultsTitle = document.querySelector('#results-title');
@@ -8,10 +8,6 @@ const resultsStatus = document.querySelector('#results-status');
 const resultsRetry = document.querySelector('#results-retry');
 const idleMessage = resultsStatus.textContent;
 const pantryOptions = document.querySelector('#pantry-options');
-const modal = document.querySelector('#meal-modal');
-const modalBody = document.querySelector('#modal-body');
-const detailStatus = document.querySelector('#detail-status');
-const detailRetry = document.querySelector('#detail-retry');
 
 const controls = {
     name: { panel: document.querySelector('.search-meal'), button: document.querySelector('#btn-search-name') },
@@ -24,25 +20,11 @@ const controls = {
 
 let activeMode = 'name';
 let resultsRequest;
-let detailRequest;
-let detailTrigger;
 
 function setStatus(status, retryButton, message, retry) {
     status.textContent = message;
     retryButton.hidden = !retry;
     retryButton.onclick = retry ?? null;
-}
-
-function closeDetail() {
-    detailRequest?.abort();
-    detailRequest = undefined;
-    if (modal.open) {
-        modal.close();
-        detailTrigger?.focus({ preventScroll: true });
-    }
-    detailTrigger = undefined;
-    modalBody.replaceChildren();
-    setStatus(detailStatus, detailRetry, '');
 }
 
 function setMode(mode) {
@@ -63,7 +45,7 @@ function setPantrySelection(ingredient) {
 function resetResults(title = 'Recipes', pantryIngredient) {
     resultsRequest?.abort();
     resultsRequest = undefined;
-    closeDetail();
+    if (history.state?.recipeSearch) history.replaceState(null, '');
     mealList.replaceChildren();
     mealList.setAttribute('aria-busy', 'false');
     resultsTitle.textContent = title;
@@ -77,7 +59,7 @@ function showIdleResults() {
 }
 
 async function loadResults(options) {
-    const { title, requestMeals, emptyMessage, pantryIngredient } = options;
+    const { title, requestMeals, emptyMessage, pantryIngredient, mode, query } = options;
     resetResults(title, pantryIngredient);
     const request = new AbortController();
     resultsRequest = request;
@@ -90,6 +72,12 @@ async function loadResults(options) {
 
         renderMeals(mealList, meals);
         const count = meals.length;
+        if (count) {
+            const recipeSearch = mode === 'random'
+                ? { mode, id: meals[0].id }
+                : { mode, query, pantryIngredient };
+            history.replaceState({ recipeSearch }, '');
+        }
         resultsCount.textContent = count ? count + (count === 1 ? ' dish' : ' dishes') : '';
         setStatus(resultsStatus, resultsRetry, count ? '' : emptyMessage);
     } catch {
@@ -103,17 +91,24 @@ async function loadResults(options) {
     }
 }
 
-function showRandom() {
+function showRandom(id) {
     setMode('random');
     loadResults({
+        mode: 'random',
         title: 'Tonight’s Pick',
-        requestMeals: randomMeals,
+        requestMeals: id ? async signal => {
+            const meal = await getMealById(id, signal);
+            return meal ? [meal] : [];
+        } : randomMeals,
         emptyMessage: 'No meal suggestion is available.',
     });
 }
 
-function showSearch(query, searchMeals, pantryIngredient) {
+function showSearch(query, mode, pantryIngredient) {
+    const searchMeals = mode === 'name' ? searchMealsByName : searchMealsByIngredient;
     loadResults({
+        mode,
+        query,
         title: 'Search Results',
         requestMeals: signal => searchMeals(query, signal),
         emptyMessage: 'No recipes found for “' + query + '”.',
@@ -121,35 +116,6 @@ function showSearch(query, searchMeals, pantryIngredient) {
     });
 }
 
-async function showMealDetail(card) {
-    detailRequest?.abort();
-    const request = new AbortController();
-    detailRequest = request;
-    modalBody.replaceChildren();
-    modal.removeAttribute('aria-labelledby');
-    setStatus(detailStatus, detailRetry, 'Loading recipe…');
-    detailTrigger = card;
-    if (!modal.open) modal.showModal();
-    modal.scrollTop = 0;
-
-    try {
-        const meal = await getMealById(card.dataset.id, request.signal);
-        if (detailRequest !== request) return;
-
-        if (meal) {
-            renderMealDetail(modalBody, meal);
-            modal.setAttribute('aria-labelledby', 'meal-name');
-            setStatus(detailStatus, detailRetry, '');
-        } else {
-            setStatus(detailStatus, detailRetry, 'Recipe details are unavailable.');
-        }
-    } catch {
-        if (detailRequest !== request) return;
-        setStatus(detailStatus, detailRetry, 'Could not load the recipe.', () => showMealDetail(card));
-    } finally {
-        if (detailRequest === request) detailRequest = undefined;
-    }
-}
 
 for (const [mode, { button }] of Object.entries(controls)) {
     button.addEventListener('click', () => {
@@ -159,20 +125,20 @@ for (const [mode, { button }] of Object.entries(controls)) {
     });
 }
 
-document.querySelector('#pick-meal').addEventListener('click', showRandom);
-document.querySelector('#btn-get-random').addEventListener('click', showRandom);
+document.querySelector('#pick-meal').addEventListener('click', () => showRandom());
+document.querySelector('#btn-get-random').addEventListener('click', () => showRandom());
 
-function bindSearch(form, searchMeals) {
+function bindSearch(form, mode) {
     const input = form.querySelector('input');
     form.addEventListener('submit', event => {
         event.preventDefault();
         const query = input.value.trim();
-        if (query) showSearch(query, searchMeals);
+        if (query) showSearch(query, mode);
     });
 }
 
-bindSearch(controls.name.panel, searchMealsByName);
-bindSearch(controls.ingredient.panel, searchMealsByIngredient);
+bindSearch(controls.name.panel, 'name');
+bindSearch(controls.ingredient.panel, 'ingredient');
 
 pantryOptions.addEventListener('click', event => {
     const option = event.target.closest('button[data-ingredient]');
@@ -181,19 +147,20 @@ pantryOptions.addEventListener('click', event => {
     const ingredient = option.dataset.ingredient;
     setMode('ingredient');
     controls.ingredient.panel.querySelector('input').value = option.textContent;
-    showSearch(ingredient, searchMealsByIngredient, ingredient);
+    showSearch(ingredient, 'ingredient', ingredient);
 });
 
 mealList.addEventListener('click', event => {
     const card = event.target.closest('.meal-card');
-    if (card) showMealDetail(card);
+    if (card) saveRecipeForNavigation(card.dataset.id);
 });
 
-document.querySelector('#modal-close').addEventListener('click', closeDetail);
-modal.addEventListener('cancel', event => {
-    event.preventDefault();
-    closeDetail();
-});
-modal.addEventListener('click', event => {
-    if (event.target === modal) closeDetail();
-});
+// Some browsers reload the previous document when going back instead of restoring it.
+const previousSearch = history.state?.recipeSearch;
+if (previousSearch?.mode === 'random' && previousSearch.id) {
+    showRandom(previousSearch.id);
+} else if ((previousSearch?.mode === 'ingredient' || previousSearch?.mode === 'name') && previousSearch.query) {
+    setMode(previousSearch.mode);
+    controls[previousSearch.mode].panel.querySelector('input').value = previousSearch.query;
+    showSearch(previousSearch.query, previousSearch.mode, previousSearch.pantryIngredient);
+}

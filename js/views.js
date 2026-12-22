@@ -1,6 +1,6 @@
 const MAX_MEAL_LABELS = 4;
 
-function textElement(tag, text, className) {
+export function textElement(tag, text, className) {
     const element = document.createElement(tag);
     element.textContent = text;
     if (className) element.className = className;
@@ -17,7 +17,7 @@ function parseHttpsUrl(value) {
     }
 }
 
-function mealImage(meal, layout) {
+export function mealImage(meal, layout) {
     const url = parseHttpsUrl(meal.imageUrl);
     if (!url || !['www.themealdb.com', 'themealdb.com'].includes(url.hostname)) return null;
 
@@ -38,7 +38,7 @@ function mealImage(meal, layout) {
         const sizeByLayout = {
             card: '(max-width: 560px) calc(100vw - 2rem), (max-width: 992px) 46vw, 300px',
             featured: '(max-width: 560px) calc(100vw - 2rem), (max-width: 992px) 39vw, 300px',
-            detail: '(max-width: 560px) calc(100vw - 4rem), 500px',
+            detail: '(max-width: 832px) calc(100vw - 2rem), 40vw',
         };
         image.sizes = sizeByLayout[layout];
         image.srcset = [
@@ -58,7 +58,7 @@ function mealImage(meal, layout) {
     return image;
 }
 
-function youtubeEmbedUrl(value) {
+export function youtubeEmbedUrl(value) {
     const url = parseHttpsUrl(value);
     if (!url) return null;
 
@@ -78,7 +78,7 @@ function youtubeEmbedUrl(value) {
     return 'https://www.youtube.com/embed/' + videoId;
 }
 
-function mealLabels(meal) {
+export function mealLabels(meal) {
     const group = document.createElement('span');
     group.className = 'meal-labels';
 
@@ -105,11 +105,10 @@ function mealLabels(meal) {
 export function renderMeals(container, meals) {
     const cards = meals.map((meal, index) => {
         const featured = meals.length > 1 && index < 2;
-        const card = document.createElement('button');
-        card.type = 'button';
+        const card = document.createElement('a');
+        card.href = './recipe.html?' + new URLSearchParams({ id: meal.id });
         card.className = featured ? 'meal-card featured-card' : 'meal-card';
         card.dataset.id = meal.id;
-        card.setAttribute('aria-haspopup', 'dialog');
         card.setAttribute('aria-label', 'View recipe for ' + meal.name);
 
         const photo = document.createElement('span');
@@ -139,47 +138,4 @@ export function renderMeals(container, meals) {
         return card;
     });
     container.replaceChildren(...cards);
-}
-
-export function renderMealDetail(container, meal) {
-    const name = textElement('h2', meal.name);
-    name.id = 'meal-name';
-    const elements = [name];
-
-    const labels = mealLabels(meal);
-    if (labels) elements.push(labels);
-
-    const image = mealImage(meal, 'detail');
-    if (image) elements.push(image);
-
-    const embedUrl = youtubeEmbedUrl(meal.videoUrl);
-    if (embedUrl) {
-        const videoButton = textElement('button', 'Watch recipe video', 'video-button');
-        videoButton.type = 'button';
-        videoButton.addEventListener('click', () => {
-            const wrapper = document.createElement('div');
-            wrapper.className = 'video-wrapper';
-
-            const frame = document.createElement('iframe');
-            frame.src = embedUrl + '?autoplay=1';
-            frame.title = 'Recipe video on YouTube';
-            frame.allow = 'autoplay';
-            frame.allowFullscreen = true;
-            wrapper.append(frame);
-            videoButton.replaceWith(wrapper);
-            frame.focus();
-        }, { once: true });
-        elements.push(textElement('h3', 'YouTube'), videoButton);
-    }
-
-    const ingredients = document.createElement('ul');
-    for (const { name, measure } of meal.ingredients) {
-        const label = measure ? measure + ' - ' + name : name;
-        ingredients.append(textElement('li', label));
-    }
-
-    const instructions = textElement('p', meal.instructions);
-    instructions.id = 'meal-instructions';
-    elements.push(textElement('h3', 'Ingredients'), ingredients, textElement('h3', 'Instructions'), instructions);
-    container.replaceChildren(...elements);
 }
