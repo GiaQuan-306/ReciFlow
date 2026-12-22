@@ -5,10 +5,6 @@ function textElement(tag, text, className) {
     return element;
 }
 
-function trimmedText(value) {
-    return typeof value === 'string' ? value.trim() : '';
-}
-
 function parseHttpsUrl(value) {
     if (typeof value !== 'string') return null;
     try {
@@ -19,16 +15,44 @@ function parseHttpsUrl(value) {
     }
 }
 
-function mealImage(meal) {
-    const url = parseHttpsUrl(meal.strMealThumb);
+function mealImage(meal, thumbnail = false) {
+    const url = parseHttpsUrl(meal.imageUrl);
     if (!url || !['www.themealdb.com', 'themealdb.com'].includes(url.hostname)) return null;
 
     const image = document.createElement('img');
-    image.src = url.href;
+    image.decoding = 'async';
+    image.width = thumbnail ? 400 : 500;
+    image.height = thumbnail ? 300 : 500;
+    image.alt = thumbnail ? '' : meal.name;
+    if (thumbnail) image.loading = 'lazy';
+
+    if (/^\/images\/media\/meals\/[^/]+\.(?:jpe?g|png|webp)$/i.test(url.pathname)) {
+        const variant = size => {
+            const resized = new URL(url);
+            resized.pathname += '/' + size;
+            return resized.href;
+        };
+        image.sizes = thumbnail
+            ? '(max-width: 332px) calc(100vw - 2rem), 300px'
+            : '(max-width: 600px) calc(90vw - 2.5rem), 500px';
+        image.srcset = [
+            variant('small') + ' 150w',
+            variant('medium') + ' 350w',
+            variant('large') + ' 500w',
+        ].join(', ');
+        image.addEventListener('error', () => {
+            image.removeAttribute('srcset');
+            image.removeAttribute('sizes');
+            image.src = url.href;
+        }, { once: true });
+        image.src = variant(thumbnail ? 'medium' : 'large');
+    } else {
+        image.src = url.href;
+    }
     return image;
 }
 
-function youtubeEmbed(value) {
+function youtubeEmbedUrl(value) {
     const url = parseHttpsUrl(value);
     if (!url) return null;
 
@@ -45,44 +69,40 @@ function youtubeEmbed(value) {
 
     if (!videoId || !/^[\w-]{11}$/.test(videoId)) return null;
 
-    const frame = document.createElement('iframe');
-    frame.src = 'https://www.youtube.com/embed/' + videoId;
-    frame.title = 'Recipe video on YouTube';
-    frame.allowFullscreen = true;
-    return frame;
+    return 'https://www.youtube.com/embed/' + videoId;
 }
 
 export function renderMeals(container, meals) {
     const cards = meals.map(meal => {
-        const card = document.createElement('div');
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.setAttribute('aria-haspopup', 'dialog');
         card.className = 'meal-card';
-        card.dataset.id = meal.idMeal;
+        card.dataset.id = meal.id;
 
-        const image = mealImage(meal);
+        const image = mealImage(meal, true);
         if (image) {
             image.className = 'card-img';
-            image.alt = '';
-            image.loading = 'lazy';
             card.append(image);
         }
 
-        card.append(textElement('h3', meal.strMeal, 'card-title'));
-        if (meal.strCategory) card.append(textElement('p', meal.strCategory, 'meal-categ'));
-        if (meal.strArea) card.append(textElement('p', meal.strArea, 'meal-area'));
+        card.append(textElement('span', meal.name, 'card-title'));
+        if (meal.category) card.append(textElement('span', meal.category, 'meal-categ'));
+        if (meal.area) card.append(textElement('span', meal.area, 'meal-area'));
         return card;
     });
     container.replaceChildren(...cards);
 }
 
 export function renderMealDetail(container, meal) {
-    const name = textElement('h2', meal.strMeal);
+    const name = textElement('h2', meal.name);
     name.id = 'meal-name';
     const elements = [name];
 
     for (const [id, value] of [
-        ['meal-tags', meal.strTags],
-        ['meal-category', meal.strCategory],
-        ['meal-area', meal.strArea],
+        ['meal-tags', meal.tags],
+        ['meal-category', meal.category],
+        ['meal-area', meal.area],
     ]) {
         if (!value) continue;
         const label = textElement('p', value);
@@ -91,29 +111,35 @@ export function renderMealDetail(container, meal) {
     }
 
     const image = mealImage(meal);
-    if (image) {
-        image.alt = meal.strMeal;
-        elements.push(image);
-    }
+    if (image) elements.push(image);
 
-    const video = youtubeEmbed(meal.strYoutube);
-    if (video) {
-        const wrapper = document.createElement('div');
-        wrapper.className = 'video-wrapper';
-        wrapper.append(video);
-        elements.push(textElement('h3', 'YouTube'), wrapper);
+    const embedUrl = youtubeEmbedUrl(meal.videoUrl);
+    if (embedUrl) {
+        const videoButton = textElement('button', 'Watch recipe video', 'video-button');
+        videoButton.type = 'button';
+        videoButton.addEventListener('click', () => {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'video-wrapper';
+
+            const frame = document.createElement('iframe');
+            frame.src = embedUrl + '?autoplay=1';
+            frame.title = 'Recipe video on YouTube';
+            frame.allow = 'autoplay';
+            frame.allowFullscreen = true;
+            wrapper.append(frame);
+            videoButton.replaceWith(wrapper);
+            frame.focus();
+        }, { once: true });
+        elements.push(textElement('h3', 'YouTube'), videoButton);
     }
 
     const ingredients = document.createElement('ul');
-    for (let i = 1; i <= 20; i++) {
-        const ingredient = trimmedText(meal['strIngredient' + i]);
-        if (!ingredient) continue;
-        const measure = trimmedText(meal['strMeasure' + i]);
-        const label = measure ? measure + ' - ' + ingredient : ingredient;
+    for (const { name, measure } of meal.ingredients) {
+        const label = measure ? measure + ' - ' + name : name;
         ingredients.append(textElement('li', label));
     }
 
-    const instructions = textElement('p', meal.strInstructions ?? '');
+    const instructions = textElement('p', meal.instructions);
     instructions.id = 'meal-instructions';
     elements.push(textElement('h3', 'Ingredients'), ingredients, textElement('h3', 'Instructions'), instructions);
     container.replaceChildren(...elements);
