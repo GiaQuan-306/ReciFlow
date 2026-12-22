@@ -1,3 +1,5 @@
+const MAX_MEAL_LABELS = 4;
+
 function textElement(tag, text, className) {
     const element = document.createElement(tag);
     element.textContent = text;
@@ -76,28 +78,29 @@ function youtubeEmbedUrl(value) {
     return 'https://www.youtube.com/embed/' + videoId;
 }
 
-function mealLabels(meal, includeTags = false) {
+function mealLabels(meal) {
     const group = document.createElement('span');
     group.className = 'meal-labels';
 
-    if (meal.category) {
-        group.append(textElement('span', meal.category, 'meal-label meal-label-category'));
-    }
-    if (meal.area) {
-        group.append(textElement('span', meal.area, 'meal-label'));
-    }
-    if (includeTags && meal.tags) {
-        const tags = new Set(meal.tags.split(',').map(tag => tag.trim()));
-        tags.delete('');
-        tags.delete(meal.category);
-        tags.delete(meal.area);
-        for (const tag of tags) {
-            group.append(textElement('span', tag, 'meal-label'));
-        }
+    const labels = [meal.category, meal.area, ...(meal.tags?.split(',') ?? [])];
+    const seen = new Set();
+
+    for (const [index, value] of labels.entries()) {
+        const label = value?.trim();
+        if (!label) continue;
+
+        const key = label.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+
+        const className = index === 0 ? 'meal-label meal-label-category' : 'meal-label';
+        group.append(textElement('span', label, className));
+        if (seen.size === MAX_MEAL_LABELS) break;
     }
 
     return group.childElementCount ? group : null;
 }
+
 
 export function renderMeals(container, meals) {
     const cards = meals.map((meal, index) => {
@@ -143,7 +146,7 @@ export function renderMealDetail(container, meal) {
     name.id = 'meal-name';
     const elements = [name];
 
-    const labels = mealLabels(meal, true);
+    const labels = mealLabels(meal);
     if (labels) elements.push(labels);
 
     const image = mealImage(meal, 'detail');
