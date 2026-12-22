@@ -450,11 +450,22 @@ button {
 }
 
 .card-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
     margin-top: auto;
     padding-top: .125rem;
     color: var(--accent);
     font-size: .75rem;
     font-weight: 700;
+}
+
+.card-link::after {
+    width: .875rem;
+    height: .875rem;
+    background-color: currentColor;
+    mask: url('../images/recipe-utensils.svg') center / contain no-repeat;
+    content: '';
 }
 
 .modal {

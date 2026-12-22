@@ -102,7 +102,7 @@ export function renderMeals(container, meals) {
 
         if (featured) {
             if (meal.instructions) content.append(textElement('span', meal.instructions, 'card-excerpt'));
-            content.append(textElement('span', 'View recipe ↗', 'card-link'));
+            content.append(textElement('span', 'View recipe', 'card-link'));
         } else if (meal.category) {
             content.append(textElement('span', meal.category, 'meal-categ'));
         }
