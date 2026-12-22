@@ -1,50 +1,38 @@
-BASE_URL = 'https://www.themealdb.com/api/json/v1/1'
+const BASE_URL = 'https://www.themealdb.com/api/json/v1/1';
 
-// Get random meal
-async function callRandomMeal() {
-  try {
-    const response = await fetch(`${BASE_URL}/random.php`);
-    const data = await response.json();
-    return data.meals[0];
-  } catch (error) {
-    console.log(`Something went wrong: ${error}`);
-    return null
-  }
+async function requestMeals(endpoint, params, signal) {
+    const url = new URL(BASE_URL + '/' + endpoint + '.php');
+    url.search = new URLSearchParams(params).toString();
+
+    const response = await fetch(url, { signal });
+    if (!response.ok) throw new Error('TheMealDB returned HTTP ' + response.status);
+
+    const payload = await response.json();
+    if (payload?.meals === null) return [];
+    if (!Array.isArray(payload?.meals) || !payload.meals.every(isMeal)) {
+        throw new Error('TheMealDB returned an invalid meal list');
+    }
+    return payload.meals;
 }
 
-// Get meal by name
-async function searchMealByName(mealName) {
-  try {
-    const respone = await fetch(`${BASE_URL}/search.php?s=${mealName}`)
-    const data = await respone.json()
-    return data.meals
-  } catch (error) {
-    console.log(`Error when search meal: ${error}`)
-    return null
-  }
+function isMeal(meal) {
+    return typeof meal?.idMeal === 'string' && meal.idMeal.trim() !== '' &&
+        typeof meal.strMeal === 'string' && meal.strMeal.trim() !== '';
 }
 
-// Get meal by ingredient
-async function searchMealByIngre(ingredient) {
-  try {
-    const respone = await fetch(`${BASE_URL}/filter.php?i=${ingredient}`)
-    const data = await respone.json()
-    return data.meals
-  } catch(error) {
-    console.log(`Error when search by ingredient: ${error}`)
-    return null
-  }
+export function randomMeals(signal) {
+    return requestMeals('random', {}, signal);
 }
 
-// Get meal by id
-async function getMealById(meal_id) {
-  try {
-    const respone = await fetch(`${BASE_URL}/lookup.php?i=${meal_id}`)
-    const data = await respone.json()
-    if (!data.meals) return null
-    return data.meals[0]
-  } catch (error) {
-    console.log('Something went wrong.')
-    return null
-  }
+export function searchMealsByName(query, signal) {
+    return requestMeals('search', { s: query }, signal);
+}
+
+export function searchMealsByIngredient(query, signal) {
+    return requestMeals('filter', { i: query }, signal);
+}
+
+export async function getMealById(id, signal) {
+    const [meal] = await requestMeals('lookup', { i: id }, signal);
+    return meal ?? null;
 }

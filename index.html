@@ -40,21 +40,23 @@
     </div>
 
     <section class="results-section">
+        <p id="results-status" class="request-status" role="status"></p>
+        <button id="results-retry" class="retry-button" type="button" hidden>Try again</button>
         <div class="meal-list" id="meal-list">
 
         </div>
-            
-        <!-- <p class="error-message">Can't find any meal...</p> -->
+
     </section>
 
     <div id="meal-modal" class="modal hidden">
         <div class="modal-content">
             <span id="modal-close">&times;</span>
+            <p id="detail-status" class="request-status" role="status"></p>
+            <button id="detail-retry" class="retry-button" type="button" hidden>Try again</button>
             <div id="modal-body"></div>
         </div>
     </div>
 
-    <script src="./js/api.js"></script>
-    <script src="./js/ui.js"></script>
+    <script type="module" src="./js/ui.js"></script>
 </body>
 </html>

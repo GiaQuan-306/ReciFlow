@@ -1,158 +1,128 @@
-// Get Element
-var btn_random = document.querySelector('#btn-random')
-var btn_searchByName = document.querySelector('#btn-search-name')
-var btn_searchbyIngre = document.querySelector('#btn-search-ingre')
-var btn_getRandom = document.querySelector('#btn-get-random')
-var area_random = document.querySelector('.random-area')
-var area_searchByName = document.querySelector('.search-meal')
-var area_searchByIngre = document.querySelector('.search-ingredient')
-var meal_list = document.querySelector('#meal-list')
+import { randomMeals, searchMealsByName, searchMealsByIngredient, getMealById } from './api.js';
+import { renderMeals, renderMealDetail } from './views.js';
 
-// Render list of meal
-function renderMeals(meals) {
-    const html = meals.map(meal => `
-        <div class="meal-card" data-id="${meal.idMeal}">
-            <img class="card-img" src=${meal.strMealThumb} loading="lazy">
-            <h3 class="card-title">${meal.strMeal}</h3>
-            <p class="meal-categ">${meal.strCategory}</p>
-            <p class="meal-area">${meal.strArea}</p>
-        </div>
-    `).join('')
-    meal_list.innerHTML = html
+const mealList = document.querySelector('#meal-list');
+const resultsStatus = document.querySelector('#results-status');
+const resultsRetry = document.querySelector('#results-retry');
+const modal = document.querySelector('#meal-modal');
+const modalBody = document.querySelector('#modal-body');
+const detailStatus = document.querySelector('#detail-status');
+const detailRetry = document.querySelector('#detail-retry');
+
+const controls = {
+    random: document.querySelector('.random-area'),
+    name: document.querySelector('.search-meal'),
+    ingredient: document.querySelector('.search-ingredient'),
+};
+
+let activeMode = 'random';
+let resultsRequest;
+let detailRequest;
+
+function setStatus(status, retryButton, message, retry) {
+    status.textContent = message;
+    retryButton.hidden = !retry;
+    retryButton.onclick = retry ?? null;
 }
 
-function renderMealsByIngre(meals) {
-    const html = meals.map(meal => `
-        <div class="meal-card" data-id="${meal.idMeal}">
-            <img class="card-img" src=${meal.strMealThumb} loading="lazy">
-            <h3 class="card-title">${meal.strMeal}</h3>
-        </div>
-    `).join('')
-    meal_list.innerHTML = html
+function closeDetail() {
+    detailRequest?.abort();
+    detailRequest = undefined;
+    modal.classList.add('hidden');
+    modalBody.replaceChildren();
+    setStatus(detailStatus, detailRetry, '');
 }
 
-// Click event
-btn_random.addEventListener('click', function() {
-    area_random.classList.remove('hidden'),
-    area_searchByIngre.classList.add('hidden'),
-    area_searchByName.classList.add('hidden')
-})
+function selectMode(mode) {
+    if (mode === activeMode) return;
+    controls[activeMode].classList.add('hidden');
+    controls[mode].classList.remove('hidden');
+    activeMode = mode;
 
-btn_searchByName.addEventListener('click', function() {
-    area_searchByName.classList.remove('hidden'),
-    area_searchByIngre.classList.add('hidden'),
-    area_random.classList.add('hidden')
-})
+    resultsRequest?.abort();
+    resultsRequest = undefined;
+    closeDetail();
+    mealList.replaceChildren();
+    setStatus(resultsStatus, resultsRetry, '');
+}
 
-btn_searchbyIngre.addEventListener('click', function() {
-    area_searchByIngre.classList.remove('hidden'),
-    area_searchByName.classList.add('hidden'),
-    area_random.classList.add('hidden')
-})
+async function loadResults(requestMeals, emptyMessage) {
+    resultsRequest?.abort();
+    const request = new AbortController();
+    resultsRequest = request;
+    closeDetail();
+    mealList.replaceChildren();
+    setStatus(resultsStatus, resultsRetry, 'Loading meals…');
 
-btn_getRandom.addEventListener('click',
-    async function renderRandomMeal() {
-        const meal = await callRandomMeal();
-        meal_list.innerHTML =
-        `<div class="meal-card" data-id="${meal.idMeal}">
-            <img class="card-img" src=${meal.strMealThumb} loading="lazy">
-            <h3 class="card-title">${meal.strMeal}</h3>
-            <p class="meal-categ">${meal.strCategory}</p>
-            <p class="meal-area">${meal.strArea}</p>
-        </div>`
+    try {
+        const meals = await requestMeals(request.signal);
+        if (resultsRequest !== request) return;
+
+        renderMeals(mealList, meals);
+        const count = meals.length;
+        const message = count === 1 ? '1 meal found.' : count + ' meals found.';
+        setStatus(resultsStatus, resultsRetry, count ? message : emptyMessage);
+    } catch {
+        if (resultsRequest !== request) return;
+        setStatus(resultsStatus, resultsRetry, 'Could not load meals.',
+            () => loadResults(requestMeals, emptyMessage));
+    } finally {
+        if (resultsRequest === request) resultsRequest = undefined;
     }
-)
+}
 
-// Search meal by name
-var btn_searchByName_action = document.querySelector('#btn-search-name-action')
+async function showMealDetail(id) {
+    detailRequest?.abort();
+    const request = new AbortController();
+    detailRequest = request;
+    modalBody.replaceChildren();
+    setStatus(detailStatus, detailRetry, 'Loading recipe…');
+    modal.classList.remove('hidden');
 
-btn_searchByName_action.addEventListener('click', () => {
-    const input_value = document.querySelector('#search-input-name').value.trim()
-    if (!input_value) return
+    try {
+        const meal = await getMealById(id, request.signal);
+        if (detailRequest !== request) return;
 
-    searchMealByName(input_value).then(meals => {
-        if (meals) {
-            renderMeals(meals)
+        if (meal) {
+            renderMealDetail(modalBody, meal);
+            setStatus(detailStatus, detailRetry, '');
         } else {
-            meal_list.innerHTML = `<p class="error-message">No meal found for ${input_value}.`
+            setStatus(detailStatus, detailRetry, 'Recipe details are unavailable.');
         }
-    })
-})
-
-// Search meal by ingredient
-var btn_searchbyIngre_action = document.querySelector('#btn-search-ingre-action')
-
-btn_searchbyIngre_action.addEventListener('click', () => {
-    const input_value = document.querySelector('#search-input-ingre').value.trim()
-    if (!input_value) return
-
-    searchMealByIngre(input_value).then(meals => {
-        if (meals) {
-            renderMealsByIngre(meals)
-        } else {
-            meal_list.innerHTML = `<p class="error-message">No meal found for ingredient named ${input_value}.`
-        }
-    })
-})
-
-// Meal detail
-meal_list.addEventListener('click', (e) => {
-    const meal_card = e.target.closest('.meal-card')
-    if (!meal_card) return
-
-    const meal_id = meal_card.dataset.id
-    showMealDetail(meal_id)
-})
-
-async function showMealDetail(meal_id) {
-    const meal = await getMealById(meal_id)
-    if (!meal) {
-        console.log('Cannot find meal detail.')
-        return null
+    } catch {
+        if (detailRequest !== request) return;
+        setStatus(detailStatus, detailRetry, 'Could not load the recipe.', () => showMealDetail(id));
+    } finally {
+        if (detailRequest === request) detailRequest = undefined;
     }
-    const modal_body = document.querySelector('#modal-body')
-    
-    // Get ingredients
-    const ingredients = []
-    for (let i = 1; i <= 20; i++) {
-        const ingredient = meal[`strIngredient${i}`]
-        const measure = meal[`strMeasure${i}`]
-        if (ingredient) 
-            ingredients.push(`${measure} - ${ingredient}`)
-    }
-
-    // Insert HTML
-    const html = `
-    <h2 id="meal-name">${meal.strMeal}</h2>
-    ${meal.strTags ? `<p id="meal-tags">${meal.strTags}</p>` : ''}
-    ${meal.strCategory ? `<p id="meal-category">${meal.strCategory}</p>` : ''}
-    ${meal.strArea ? `<p id="meal-area">${meal.strArea}</p>` : ''}
-    <img src="${meal.strMealThumb}" alt="${meal.strMeal}" style="width:100%; border-radius:10px">
-    ${meal.strYoutube ? `
-    <h3>Youtube</h3>
-    <div class="video-wrapper">
-        <iframe
-            src="https://www.youtube.com/embed/${meal.strYoutube.split('v=')[1]}" 
-            allowfullscreen>
-        </iframe>
-    </div>` : ''}
-    <h3>Ingredients</h3>
-    <ul>${ingredients.map(ingre => `<li>${ingre}</li>`).join('')}</ul>
-    <h3>Instructions</h3>
-    <p id="meal-instructions">${meal.strInstructions}</p>
-    `
-    
-    modal_body.innerHTML = html;
-
-    document.querySelector('#meal-modal').classList.remove('hidden')
 }
 
-var modal_close = document.querySelector('#modal-close').addEventListener('click', () => {
-  document.querySelector('#meal-modal').classList.add('hidden');
+document.querySelector('#btn-random').addEventListener('click', () => selectMode('random'));
+document.querySelector('#btn-search-name').addEventListener('click', () => selectMode('name'));
+document.querySelector('#btn-search-ingre').addEventListener('click', () => selectMode('ingredient'));
+
+document.querySelector('#btn-get-random').addEventListener('click', () => {
+    loadResults(randomMeals, 'No meal suggestion is available.');
 });
 
-document.querySelector('#meal-modal').addEventListener('click', (e) => {
-  if (e.target.id === 'meal-modal') {
-    e.target.classList.add('hidden');
-  }
+function bindSearch(buttonId, inputId, searchMeals) {
+    const input = document.getElementById(inputId);
+    document.getElementById(buttonId).addEventListener('click', () => {
+        const query = input.value.trim();
+        if (!query) return;
+        loadResults(signal => searchMeals(query, signal), 'No meals found for “' + query + '”.');
+    });
+}
+
+bindSearch('btn-search-name-action', 'search-input-name', searchMealsByName);
+bindSearch('btn-search-ingre-action', 'search-input-ingre', searchMealsByIngredient);
+
+mealList.addEventListener('click', event => {
+    const card = event.target.closest('.meal-card');
+    if (card) showMealDetail(card.dataset.id);
+});
+
+document.querySelector('#modal-close').addEventListener('click', closeDetail);
+modal.addEventListener('click', event => {
+    if (event.target === modal) closeDetail();
 });
