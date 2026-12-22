@@ -66,7 +66,7 @@ export async function searchMealsByName(query, signal) {
 
 export async function searchMealsByIngredient(query, signal) {
     const meals = await requestMeals('filter', { i: query }, signal);
-    return meals.map(summarizeMeal);
+    return meals.map(meal => recipeCache.get(meal.idMeal.trim()) ?? summarizeMeal(meal));
 }
 
 export async function getMealById(id, signal) {

@@ -76,6 +76,29 @@ function youtubeEmbedUrl(value) {
     return 'https://www.youtube.com/embed/' + videoId;
 }
 
+function mealLabels(meal, includeTags = false) {
+    const group = document.createElement('span');
+    group.className = 'meal-labels';
+
+    if (meal.category) {
+        group.append(textElement('span', meal.category, 'meal-label meal-label-category'));
+    }
+    if (meal.area) {
+        group.append(textElement('span', meal.area, 'meal-label'));
+    }
+    if (includeTags && meal.tags) {
+        const tags = new Set(meal.tags.split(',').map(tag => tag.trim()));
+        tags.delete('');
+        tags.delete(meal.category);
+        tags.delete(meal.area);
+        for (const tag of tags) {
+            group.append(textElement('span', tag, 'meal-label'));
+        }
+    }
+
+    return group.childElementCount ? group : null;
+}
+
 export function renderMeals(container, meals) {
     const cards = meals.map((meal, index) => {
         const featured = meals.length > 1 && index < 2;
@@ -96,15 +119,17 @@ export function renderMeals(container, meals) {
 
         const content = document.createElement('span');
         content.className = 'card-content';
-        const metadata = featured ? [meal.area, meal.category].filter(Boolean).join(' – ') : meal.area;
-        if (metadata) content.append(textElement('span', metadata, 'card-meta'));
         content.append(textElement('span', meal.name, 'card-title'));
+        const labels = mealLabels(meal);
+        if (labels) {
+            labels.id = 'meal-labels-' + index;
+            card.setAttribute('aria-describedby', labels.id);
+            content.append(labels);
+        }
 
         if (featured) {
             if (meal.instructions) content.append(textElement('span', meal.instructions, 'card-excerpt'));
             content.append(textElement('span', 'View recipe', 'card-link'));
-        } else if (meal.category) {
-            content.append(textElement('span', meal.category, 'meal-categ'));
         }
 
         card.append(photo, content);
@@ -113,22 +138,13 @@ export function renderMeals(container, meals) {
     container.replaceChildren(...cards);
 }
 
-
 export function renderMealDetail(container, meal) {
     const name = textElement('h2', meal.name);
     name.id = 'meal-name';
     const elements = [name];
 
-    for (const [id, value] of [
-        ['meal-tags', meal.tags],
-        ['meal-category', meal.category],
-        ['meal-area', meal.area],
-    ]) {
-        if (!value) continue;
-        const label = textElement('p', value);
-        label.id = id;
-        elements.push(label);
-    }
+    const labels = mealLabels(meal, true);
+    if (labels) elements.push(labels);
 
     const image = mealImage(meal, 'detail');
     if (image) elements.push(image);
