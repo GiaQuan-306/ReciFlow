@@ -3,46 +3,77 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Find tonight's meal by name, check your pantry, or pick a recipe at random.">
     <link rel="icon" type="image/png" sizes="32x32" href="./images/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="./images/favicon-16x16.png">
     <link rel="icon" type="image/x-icon" href="./images/favicon.ico">
+    <link rel="preload" href="./styles/fonts/merriweather-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="./styles/style.css">
     <title>ReciFlow</title>
 </head>
 <body>
-    <main>
-        <div class="container">
-            <header class="heading">
-                <h1 id="brand-name">ReciFlow 🌊</h1>
+    <a class="skip-link" href="#main-content">Skip to meal search</a>
+    <header class="site-header">
+        <div class="page-shell header-content">
+            <div class="site-brand">
+                <h1 id="brand-name">ReciFlow</h1>
                 <p id="brand-slogan">Recipes Flow, Meal Decisions Go</p>
-            </header>
-
-            <section class="select-section" aria-label="Find a meal">
-                <div class="button-area" role="group" aria-label="Search mode">
-                    <button id="btn-random" type="button" aria-pressed="true">Random Meal</button>
-                    <button id="btn-search-name" type="button" aria-pressed="false">Search by Name</button>
-                    <button id="btn-search-ingre" type="button" aria-pressed="false">Search by Ingredient</button>
-                </div>
-
-                <div class="random-area">
-                    <button id="btn-get-random" type="button">Get Random Meal</button>
-                </div>
-
-                <form class="search-area search-meal hidden">
-                    <label for="search-input-name">Meal name</label>
-                    <input type="search" id="search-input-name" placeholder="e.g. Soup" required>
-                    <button id="btn-search-name-action" type="submit">Search</button>
-                </form>
-
-                <form class="search-area search-ingredient hidden">
-                    <label for="search-input-ingre">Ingredient</label>
-                    <input type="search" id="search-input-ingre" placeholder="e.g. Chicken" required>
-                    <button id="btn-search-ingre-action" type="submit">Search</button>
-                </form>
-            </section>
+            </div>
+            <button class="action-button pick-button" id="pick-meal" type="button">Pick a Meal</button>
         </div>
+    </header>
 
-        <section class="results-section" aria-label="Meal results">
+    <main class="page-shell main-content" id="main-content" tabindex="-1">
+        <section class="search-panel" aria-labelledby="search-title">
+            <div class="search-heading">
+                <h2 id="search-title">Find Tonight's Meal</h2>
+                <div class="button-area" role="group" aria-label="Search mode">
+                    <button id="btn-search-name" type="button" aria-pressed="true">By Name</button>
+                    <button id="btn-search-ingre" type="button" aria-pressed="false">By Ingredient</button>
+                    <button id="btn-random" type="button" aria-pressed="false">Randomize</button>
+                </div>
+            </div>
+
+            <form class="search-area search-meal">
+                <label class="search-field">
+                    <span class="visually-hidden">Meal name</span>
+                    <span class="search-icon" aria-hidden="true"></span>
+                    <input type="search" id="search-input-name" placeholder="Try Soup, Curry, Salmon..." required>
+                </label>
+                <button class="action-button" id="btn-search-name-action" type="submit">Search Recipes</button>
+            </form>
+
+            <form class="search-area search-ingredient hidden">
+                <label class="search-field">
+                    <span class="visually-hidden">Ingredient</span>
+                    <span class="search-icon" aria-hidden="true"></span>
+                    <input type="search" id="search-input-ingre" placeholder="Try Chicken, Garlic, Chickpeas..." required>
+                </label>
+                <button class="action-button" id="btn-search-ingre-action" type="submit">Search Recipes</button>
+            </form>
+
+            <div class="random-area hidden">
+                <p>Let ReciFlow pick a recipe for tonight.</p>
+                <button class="action-button" id="btn-get-random" type="button">Pick a Meal</button>
+            </div>
+
+            <div class="pantry">
+                <p id="pantry-label">Quick pantry filter</p>
+                <div class="pantry-options" id="pantry-options" role="group" aria-labelledby="pantry-label">
+                    <button type="button" data-ingredient="chicken" aria-pressed="false">Chicken</button>
+                    <button type="button" data-ingredient="garlic" aria-pressed="false">Garlic</button>
+                    <button type="button" data-ingredient="salmon" aria-pressed="false">Salmon</button>
+                    <button type="button" data-ingredient="chickpeas" aria-pressed="false">Chickpeas</button>
+                    <button type="button" data-ingredient="" aria-pressed="true">All</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="results-section" aria-labelledby="results-title">
+            <div class="results-heading">
+                <h2 id="results-title">From the Test Kitchen</h2>
+                <span class="results-count" id="results-count" role="status"></span>
+            </div>
             <p id="results-status" class="request-status" role="status"></p>
             <button id="results-retry" class="retry-button" type="button" hidden>Try again</button>
             <div class="meal-list" id="meal-list"></div>

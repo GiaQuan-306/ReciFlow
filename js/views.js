@@ -15,16 +15,17 @@ function parseHttpsUrl(value) {
     }
 }
 
-function mealImage(meal, thumbnail = false) {
+function mealImage(meal, layout) {
     const url = parseHttpsUrl(meal.imageUrl);
     if (!url || !['www.themealdb.com', 'themealdb.com'].includes(url.hostname)) return null;
 
     const image = document.createElement('img');
+    const thumbnail = layout !== 'detail';
     image.decoding = 'async';
     image.width = thumbnail ? 400 : 500;
     image.height = thumbnail ? 300 : 500;
     image.alt = thumbnail ? '' : meal.name;
-    if (thumbnail) image.loading = 'lazy';
+    if (layout === 'card') image.loading = 'lazy';
 
     if (/^\/images\/media\/meals\/[^/]+\.(?:jpe?g|png|webp)$/i.test(url.pathname)) {
         const variant = size => {
@@ -32,9 +33,12 @@ function mealImage(meal, thumbnail = false) {
             resized.pathname += '/' + size;
             return resized.href;
         };
-        image.sizes = thumbnail
-            ? '(max-width: 332px) calc(100vw - 2rem), 300px'
-            : '(max-width: 600px) calc(90vw - 2.5rem), 500px';
+        const sizeByLayout = {
+            card: '(max-width: 560px) calc(100vw - 2rem), (max-width: 992px) 46vw, 300px',
+            featured: '(max-width: 560px) calc(100vw - 2rem), (max-width: 992px) 39vw, 300px',
+            detail: '(max-width: 560px) calc(100vw - 4rem), 500px',
+        };
+        image.sizes = sizeByLayout[layout];
         image.srcset = [
             variant('small') + ' 150w',
             variant('medium') + ' 350w',
@@ -72,27 +76,43 @@ function youtubeEmbedUrl(value) {
     return 'https://www.youtube.com/embed/' + videoId;
 }
 
-export function renderMeals(container, meals) {
-    const cards = meals.map(meal => {
+export function renderMeals(container, meals, kitchen = false) {
+    const cards = meals.map((meal, index) => {
+        const featured = kitchen && index < 2;
         const card = document.createElement('button');
         card.type = 'button';
-        card.setAttribute('aria-haspopup', 'dialog');
-        card.className = 'meal-card';
+        card.className = featured ? 'meal-card featured-card' : 'meal-card';
         card.dataset.id = meal.id;
+        card.setAttribute('aria-haspopup', 'dialog');
+        card.setAttribute('aria-label', 'View recipe for ' + meal.name);
 
-        const image = mealImage(meal, true);
+        const photo = document.createElement('span');
+        photo.className = 'card-photo';
+        const image = mealImage(meal, featured ? 'featured' : 'card');
         if (image) {
             image.className = 'card-img';
-            card.append(image);
+            photo.append(image);
         }
 
-        card.append(textElement('span', meal.name, 'card-title'));
-        if (meal.category) card.append(textElement('span', meal.category, 'meal-categ'));
-        if (meal.area) card.append(textElement('span', meal.area, 'meal-area'));
+        const content = document.createElement('span');
+        content.className = 'card-content';
+        const metadata = featured ? [meal.area, meal.category].filter(Boolean).join(' – ') : meal.area;
+        if (metadata) content.append(textElement('span', metadata, 'card-meta'));
+        content.append(textElement('span', meal.name, 'card-title'));
+
+        if (featured) {
+            if (meal.instructions) content.append(textElement('span', meal.instructions, 'card-excerpt'));
+            content.append(textElement('span', 'View recipe ↗', 'card-link'));
+        } else if (meal.category) {
+            content.append(textElement('span', meal.category, 'meal-categ'));
+        }
+
+        card.append(photo, content);
         return card;
     });
     container.replaceChildren(...cards);
 }
+
 
 export function renderMealDetail(container, meal) {
     const name = textElement('h2', meal.name);
@@ -110,7 +130,7 @@ export function renderMealDetail(container, meal) {
         elements.push(label);
     }
 
-    const image = mealImage(meal);
+    const image = mealImage(meal, 'detail');
     if (image) elements.push(image);
 
     const embedUrl = youtubeEmbedUrl(meal.videoUrl);
