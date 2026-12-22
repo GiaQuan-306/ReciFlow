@@ -5,10 +5,6 @@ function textElement(tag, text, className) {
     return element;
 }
 
-function trimmedText(value) {
-    return typeof value === 'string' ? value.trim() : '';
-}
-
 function parseHttpsUrl(value) {
     if (typeof value !== 'string') return null;
     try {
@@ -20,7 +16,7 @@ function parseHttpsUrl(value) {
 }
 
 function mealImage(meal) {
-    const url = parseHttpsUrl(meal.strMealThumb);
+    const url = parseHttpsUrl(meal.imageUrl);
     if (!url || !['www.themealdb.com', 'themealdb.com'].includes(url.hostname)) return null;
 
     const image = document.createElement('img');
@@ -56,7 +52,7 @@ export function renderMeals(container, meals) {
     const cards = meals.map(meal => {
         const card = document.createElement('div');
         card.className = 'meal-card';
-        card.dataset.id = meal.idMeal;
+        card.dataset.id = meal.id;
 
         const image = mealImage(meal);
         if (image) {
@@ -66,23 +62,23 @@ export function renderMeals(container, meals) {
             card.append(image);
         }
 
-        card.append(textElement('h3', meal.strMeal, 'card-title'));
-        if (meal.strCategory) card.append(textElement('p', meal.strCategory, 'meal-categ'));
-        if (meal.strArea) card.append(textElement('p', meal.strArea, 'meal-area'));
+        card.append(textElement('h3', meal.name, 'card-title'));
+        if (meal.category) card.append(textElement('p', meal.category, 'meal-categ'));
+        if (meal.area) card.append(textElement('p', meal.area, 'meal-area'));
         return card;
     });
     container.replaceChildren(...cards);
 }
 
 export function renderMealDetail(container, meal) {
-    const name = textElement('h2', meal.strMeal);
+    const name = textElement('h2', meal.name);
     name.id = 'meal-name';
     const elements = [name];
 
     for (const [id, value] of [
-        ['meal-tags', meal.strTags],
-        ['meal-category', meal.strCategory],
-        ['meal-area', meal.strArea],
+        ['meal-tags', meal.tags],
+        ['meal-category', meal.category],
+        ['meal-area', meal.area],
     ]) {
         if (!value) continue;
         const label = textElement('p', value);
@@ -92,11 +88,11 @@ export function renderMealDetail(container, meal) {
 
     const image = mealImage(meal);
     if (image) {
-        image.alt = meal.strMeal;
+        image.alt = meal.name;
         elements.push(image);
     }
 
-    const video = youtubeEmbed(meal.strYoutube);
+    const video = youtubeEmbed(meal.videoUrl);
     if (video) {
         const wrapper = document.createElement('div');
         wrapper.className = 'video-wrapper';
@@ -105,15 +101,12 @@ export function renderMealDetail(container, meal) {
     }
 
     const ingredients = document.createElement('ul');
-    for (let i = 1; i <= 20; i++) {
-        const ingredient = trimmedText(meal['strIngredient' + i]);
-        if (!ingredient) continue;
-        const measure = trimmedText(meal['strMeasure' + i]);
-        const label = measure ? measure + ' - ' + ingredient : ingredient;
+    for (const { name, measure } of meal.ingredients) {
+        const label = measure ? measure + ' - ' + name : name;
         ingredients.append(textElement('li', label));
     }
 
-    const instructions = textElement('p', meal.strInstructions ?? '');
+    const instructions = textElement('p', meal.instructions);
     instructions.id = 'meal-instructions';
     elements.push(textElement('h3', 'Ingredients'), ingredients, textElement('h3', 'Instructions'), instructions);
     container.replaceChildren(...elements);
