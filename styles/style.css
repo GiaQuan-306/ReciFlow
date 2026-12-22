@@ -19,11 +19,23 @@ button {
     font-weight: 600;
 }
 
-.error-message {
-    color: rgb(242, 93, 93);
-    font-size: 1.8rem;
-    font-weight: bold;
+.request-status:not(:empty) {
+    padding: 12px 0;
 }
+
+.results-section > .request-status {
+    text-align: center;
+}
+
+.results-section > .retry-button:not([hidden]) {
+    display: block;
+    margin: 0 auto;
+}
+
+.retry-button {
+    padding: 0.35rem 0.7rem;
+}
+
 
 .container {
     display: flex;

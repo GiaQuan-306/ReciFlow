@@ -5,6 +5,10 @@ function textElement(tag, text, className) {
     return element;
 }
 
+function trimmedText(value) {
+    return typeof value === 'string' ? value.trim() : '';
+}
+
 function parseHttpsUrl(value) {
     if (typeof value !== 'string') return null;
     try {
@@ -102,9 +106,9 @@ export function renderMealDetail(container, meal) {
 
     const ingredients = document.createElement('ul');
     for (let i = 1; i <= 20; i++) {
-        const ingredient = meal['strIngredient' + i]?.trim();
+        const ingredient = trimmedText(meal['strIngredient' + i]);
         if (!ingredient) continue;
-        const measure = meal['strMeasure' + i]?.trim();
+        const measure = trimmedText(meal['strMeasure' + i]);
         const label = measure ? measure + ' - ' + ingredient : ingredient;
         ingredients.append(textElement('li', label));
     }
