@@ -74,7 +74,9 @@ function youtubeEmbedUrl(value) {
 
 export function renderMeals(container, meals) {
     const cards = meals.map(meal => {
-        const card = document.createElement('div');
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.setAttribute('aria-haspopup', 'dialog');
         card.className = 'meal-card';
         card.dataset.id = meal.id;
 
@@ -84,9 +86,9 @@ export function renderMeals(container, meals) {
             card.append(image);
         }
 
-        card.append(textElement('h3', meal.name, 'card-title'));
-        if (meal.category) card.append(textElement('p', meal.category, 'meal-categ'));
-        if (meal.area) card.append(textElement('p', meal.area, 'meal-area'));
+        card.append(textElement('span', meal.name, 'card-title'));
+        if (meal.category) card.append(textElement('span', meal.category, 'meal-categ'));
+        if (meal.area) card.append(textElement('span', meal.area, 'meal-area'));
         return card;
     });
     container.replaceChildren(...cards);

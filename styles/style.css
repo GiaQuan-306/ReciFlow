@@ -9,8 +9,9 @@
     display: none !important;
 }
 
-input:focus {
-    outline: none;
+:where(button, input):focus-visible {
+    outline: 3px solid #4e2092;
+    outline-offset: 3px;
 }
 
 button {
@@ -42,28 +43,28 @@ button {
     flex-direction: column;
     align-items: center;
     background-color: blueviolet;
-    height: 74vh;
+    padding: 1.5rem 1rem;
 }
 
 #brand-name {
     text-align: center;
-    font-size: 3.5rem;
+    font-size: clamp(2.25rem, 8vw, 3.5rem);
     color: white;
 }
 
 #brand-slogan {
     text-align: center;
-    font-size: 1.4rem;
+    font-size: clamp(1.05rem, 4vw, 1.4rem);
     color: gainsboro;
     font-weight: normal;
 }
 
 .select-section {
     border-radius: 20px;
-    width: 96%;
-    margin-top: 2rem;
+    width: min(100%, 56rem);
+    margin-top: 1rem;
     background-color: white;
-    padding: 2rem;
+    padding: clamp(0.75rem, 3vw, 1.5rem);
 }
 
 .select-section button:hover {
@@ -74,50 +75,56 @@ button {
 .button-area {
     display: flex;
     flex-wrap: wrap;
-    gap: 1rem;
-    margin-bottom: 1.5rem;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
 }
 
 .button-area button {
     border: none;
     border-radius: 10px;
-    padding: 1rem 2rem;
+    padding: 0.65rem 0.8rem;
     flex-grow: 1;
+    font-size: 1rem;
+}
+
+.button-area button[aria-pressed="true"] {
+    background-color: #eadcfa;
+    color: #4e2092;
 }
 
 .search-area {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem;
+}
+
+.search-area label {
+    grid-column: 1 / -1;
+    font-weight: 600;
 }
 
 .search-area input {
-    flex-grow: 1;
-    width: 80%;
-    padding: 1rem;
+    min-width: 0;
+    width: 100%;
+    padding: 0.65rem 0.75rem;
     border: 2px solid rgb(203, 196, 196);
     border-radius: 10px;
-    font-size: 1.4rem;
-}
-
-.search-area input:focus {
-    border: 3.4px solid rgb(203, 196, 196);
+    font-size: 1rem;
 }
 
 .search-area button {
-    flex-grow: 1;
     border: none;
     border-radius: 10px;
-    height: 4rem;
-    width: 8rem;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
     background-color: blueviolet;
     color: white;
-    line-height: 4rem;
-    text-align: center;
+    font-size: 1rem;
 }
 
+
 #btn-get-random {
-    height: 4rem;
+    min-height: 2.75rem;
     width: 100%;
     border: none;
     border-radius: 10px;
@@ -128,23 +135,25 @@ button {
 /* Result */
 
 .results-section {
-    height: auto;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding: 0 1rem;
 }
 
 .meal-list {
-    position: relative;
     display: grid;
-    /* Tự động điều chỉnh số cột, mỗi cột rộng tối thiểu 250px và tối đa 300px */
-    grid-template-columns: repeat(auto-fit, minmax(250px, 300px));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 300px));
     justify-content: center;
-    gap: 20px; /* Khoảng cách giữa các thẻ món ăn */
-    padding: 20px 0;
+    gap: 20px;
+    padding: 12px 0 20px;
 }
+
 
 .meal-card {
     background: #fff;
-    width: 80%;
+    border: 0;
     border-radius: 12px;
+    color: inherit;
     box-shadow: 0 2px 6px rgba(0,0,0,0.1);
     overflow: hidden;
     text-align: left;
@@ -164,13 +173,16 @@ button {
     object-fit: cover;
 }
 
-.meal-card h3 {
+.card-title {
+    display: block;
     margin: 10px;
-    font-size: 1.4rem;
+    font-size: 1.25rem;
+    overflow-wrap: anywhere;
 }
 
-.meal-card p {
+.meal-card :is(.meal-categ, .meal-area) {
     display: inline-block;
+    font-size: 1rem;
     margin-bottom: 14px;
     border-radius: 12px;
     padding: 4px 8px;
@@ -178,8 +190,8 @@ button {
 
 .meal-card .meal-categ {
     margin-left: 10px;
-    color: #f9e8e8;
-    background: rgba(137, 43, 226, 0.68);
+    color: #40216d;
+    background: #eadcfa;
 }
 
 .meal-card .meal-area {
@@ -191,38 +203,41 @@ button {
 .modal {
     position: fixed;
     inset: 0;
-    z-index: 1000; 
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    width: min(90%, 600px);
+    max-height: 80dvh;
+    margin: auto;
+    border: 0;
+    border-radius: 12px;
+    background: white;
+    color: inherit;
+    overflow: auto;
+}
+
+.modal[open] {
+    animation: modal-appear .2s ease;
+}
+
+.modal::backdrop {
     background: rgba(0, 0, 0, 0.6);
 }
 
 .modal-content {
     position: relative;
-    background: white;
-    width: 90%;
-    max-width: 600px;
-    max-height: 80vh;
-    border-radius: 12px;
     padding: 20px;
-    overflow-y: auto;
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-    animation: modal-appear .2s ease;
-}
-
-.modal-content::-webkit-scrollbar {
-    display: none;
 }
 
 #modal-close {
-    position: absolute;
-    cursor: pointer;
-    top: 0;
-    right: 10px;
-    font-size: 1.8rem;
+    display: block;
+    margin: 0 0 0.5rem auto;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    border: 0;
+    border-radius: 8px;
+    background: #eee7f6;
+    color: #40216d;
+    font-size: 1.5rem;
 }
+
 
 #modal-body #meal-tags, #meal-category, #meal-area {
     display: inline-block;
@@ -237,8 +252,8 @@ button {
 }
 
 #modal-body #meal-category {
-    color: #f9e8e8;
-    background: rgba(137, 43, 226, 0.68);
+    color: #40216d;
+    background: #eadcfa;
 }
 
 #modal-body #meal-area {
@@ -287,7 +302,7 @@ button {
 #modal-body #meal-instructions {
     text-indent: 20px;
     padding: 0 10px;
-    text-align: justify;
+    white-space: pre-line;
 }
 
 @keyframes modal-appear {
@@ -298,5 +313,17 @@ button {
     to {
         scale: 1;
         opacity: 1;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .select-section button:hover,
+    .meal-card,
+    .meal-card:hover {
+        transition: none;
+        transform: none;
+    }
+
+    .modal[open] {
+        animation: none;
     }
 }
