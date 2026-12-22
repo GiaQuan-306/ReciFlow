@@ -60,7 +60,7 @@ function setPantrySelection(ingredient) {
     }
 }
 
-function resetResults(title = 'Recipes', pantryIngredient = '') {
+function resetResults(title = 'Recipes', pantryIngredient) {
     resultsRequest?.abort();
     resultsRequest = undefined;
     closeDetail();
@@ -78,7 +78,7 @@ function showIdleResults() {
 
 async function loadResults(options) {
     const { title, requestMeals, emptyMessage, pantryIngredient } = options;
-    resetResults(title, pantryIngredient ?? null);
+    resetResults(title, pantryIngredient);
     const request = new AbortController();
     resultsRequest = request;
     mealList.setAttribute('aria-busy', 'true');
@@ -179,12 +179,6 @@ pantryOptions.addEventListener('click', event => {
     if (!option) return;
 
     const ingredient = option.dataset.ingredient;
-    if (!ingredient) {
-        setMode('name');
-        showIdleResults();
-        return;
-    }
-
     setMode('ingredient');
     controls.ingredient.panel.querySelector('input').value = option.textContent;
     showSearch(ingredient, searchMealsByIngredient, ingredient);

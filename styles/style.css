@@ -47,7 +47,7 @@ button {
     cursor: pointer;
 }
 
-:where(a, button, input):focus-visible {
+:where(a, button):focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: 3px;
 }
@@ -217,6 +217,11 @@ button {
     border-radius: .75rem;
     background: var(--page);
     color: var(--ink);
+}
+
+.search-field input:focus {
+    border-color: var(--focus);
+    outline: none;
 }
 
 .search-field input::placeholder {
