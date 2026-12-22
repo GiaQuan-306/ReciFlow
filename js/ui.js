@@ -1,3 +1,5 @@
+import { renderMeals, renderMealDetail } from './views.js';
+
 // Get Element
 var btn_random = document.querySelector('#btn-random')
 var btn_searchByName = document.querySelector('#btn-search-name')
@@ -7,29 +9,6 @@ var area_random = document.querySelector('.random-area')
 var area_searchByName = document.querySelector('.search-meal')
 var area_searchByIngre = document.querySelector('.search-ingredient')
 var meal_list = document.querySelector('#meal-list')
-
-// Render list of meal
-function renderMeals(meals) {
-    const html = meals.map(meal => `
-        <div class="meal-card" data-id="${meal.idMeal}">
-            <img class="card-img" src=${meal.strMealThumb} loading="lazy">
-            <h3 class="card-title">${meal.strMeal}</h3>
-            <p class="meal-categ">${meal.strCategory}</p>
-            <p class="meal-area">${meal.strArea}</p>
-        </div>
-    `).join('')
-    meal_list.innerHTML = html
-}
-
-function renderMealsByIngre(meals) {
-    const html = meals.map(meal => `
-        <div class="meal-card" data-id="${meal.idMeal}">
-            <img class="card-img" src=${meal.strMealThumb} loading="lazy">
-            <h3 class="card-title">${meal.strMeal}</h3>
-        </div>
-    `).join('')
-    meal_list.innerHTML = html
-}
 
 // Click event
 btn_random.addEventListener('click', function() {
@@ -53,13 +32,7 @@ btn_searchbyIngre.addEventListener('click', function() {
 btn_getRandom.addEventListener('click',
     async function renderRandomMeal() {
         const meal = await callRandomMeal();
-        meal_list.innerHTML =
-        `<div class="meal-card" data-id="${meal.idMeal}">
-            <img class="card-img" src=${meal.strMealThumb} loading="lazy">
-            <h3 class="card-title">${meal.strMeal}</h3>
-            <p class="meal-categ">${meal.strCategory}</p>
-            <p class="meal-area">${meal.strArea}</p>
-        </div>`
+        if (meal) renderMeals(meal_list, [meal]);
     }
 )
 
@@ -72,9 +45,9 @@ btn_searchByName_action.addEventListener('click', () => {
 
     searchMealByName(input_value).then(meals => {
         if (meals) {
-            renderMeals(meals)
+            renderMeals(meal_list, meals)
         } else {
-            meal_list.innerHTML = `<p class="error-message">No meal found for ${input_value}.`
+            showEmptyResult(`No meal found for ${input_value}.`);
         }
     })
 })
@@ -88,12 +61,19 @@ btn_searchbyIngre_action.addEventListener('click', () => {
 
     searchMealByIngre(input_value).then(meals => {
         if (meals) {
-            renderMealsByIngre(meals)
+            renderMeals(meal_list, meals)
         } else {
-            meal_list.innerHTML = `<p class="error-message">No meal found for ingredient named ${input_value}.`
+            showEmptyResult(`No meal found for ingredient named ${input_value}.`);
         }
     })
 })
+
+function showEmptyResult(message) {
+    const paragraph = document.createElement('p');
+    paragraph.className = 'error-message';
+    paragraph.textContent = message;
+    meal_list.replaceChildren(paragraph);
+}
 
 // Meal detail
 meal_list.addEventListener('click', (e) => {
@@ -112,37 +92,7 @@ async function showMealDetail(meal_id) {
     }
     const modal_body = document.querySelector('#modal-body')
     
-    // Get ingredients
-    const ingredients = []
-    for (let i = 1; i <= 20; i++) {
-        const ingredient = meal[`strIngredient${i}`]
-        const measure = meal[`strMeasure${i}`]
-        if (ingredient) 
-            ingredients.push(`${measure} - ${ingredient}`)
-    }
-
-    // Insert HTML
-    const html = `
-    <h2 id="meal-name">${meal.strMeal}</h2>
-    ${meal.strTags ? `<p id="meal-tags">${meal.strTags}</p>` : ''}
-    ${meal.strCategory ? `<p id="meal-category">${meal.strCategory}</p>` : ''}
-    ${meal.strArea ? `<p id="meal-area">${meal.strArea}</p>` : ''}
-    <img src="${meal.strMealThumb}" alt="${meal.strMeal}" style="width:100%; border-radius:10px">
-    ${meal.strYoutube ? `
-    <h3>Youtube</h3>
-    <div class="video-wrapper">
-        <iframe
-            src="https://www.youtube.com/embed/${meal.strYoutube.split('v=')[1]}" 
-            allowfullscreen>
-        </iframe>
-    </div>` : ''}
-    <h3>Ingredients</h3>
-    <ul>${ingredients.map(ingre => `<li>${ingre}</li>`).join('')}</ul>
-    <h3>Instructions</h3>
-    <p id="meal-instructions">${meal.strInstructions}</p>
-    `
-    
-    modal_body.innerHTML = html;
+    renderMealDetail(modal_body, meal);
 
     document.querySelector('#meal-modal').classList.remove('hidden')
 }
