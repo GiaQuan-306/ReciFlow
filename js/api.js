@@ -1,5 +1,7 @@
 const BASE_URL = 'https://www.themealdb.com/api/json/v1/1';
 const recipeCache = new Map();
+const NAVIGATION_CACHE_KEY = 'reciflow:recipe-navigation';
+const NAVIGATION_CACHE_TTL = 10 * 60 * 1000;
 
 async function requestMeals(endpoint, params, signal) {
     const url = new URL(BASE_URL + '/' + endpoint + '.php');
@@ -50,7 +52,7 @@ function rememberRecipe(meal) {
         instructions: trimmedText(meal.strInstructions),
         ingredients,
     };
-    recipeCache.set(recipe.id, recipe);
+    recipeCache.set(recipe.id, { meal, recipe });
     return recipe;
 }
 
@@ -66,12 +68,45 @@ export async function searchMealsByName(query, signal) {
 
 export async function searchMealsByIngredient(query, signal) {
     const meals = await requestMeals('filter', { i: query }, signal);
-    return meals.map(meal => recipeCache.get(meal.idMeal.trim()) ?? summarizeMeal(meal));
+    // A recipe opened in the detail document can enrich its card on the next filter.
+    const viewedMeal = readNavigationRecipe();
+    if (viewedMeal && !recipeCache.has(viewedMeal.idMeal.trim())) rememberRecipe(viewedMeal);
+    return meals.map(meal => recipeCache.get(meal.idMeal.trim())?.recipe ?? summarizeMeal(meal));
+}
+
+export function saveRecipeForNavigation(id) {
+    const entry = recipeCache.get(id);
+    if (!entry) return;
+
+    try {
+        sessionStorage.setItem(NAVIGATION_CACHE_KEY, JSON.stringify({
+            meal: entry.meal,
+            expiresAt: Date.now() + NAVIGATION_CACHE_TTL,
+        }));
+    } catch {
+        // The detail page can look up the recipe if browser storage is blocked or full.
+    }
+}
+
+function readNavigationRecipe() {
+    try {
+        const entry = JSON.parse(sessionStorage.getItem(NAVIGATION_CACHE_KEY));
+        if (entry?.expiresAt > Date.now() && isMeal(entry.meal)) {
+            return entry.meal;
+        }
+    } catch {
+        // Ignore unusable cache data and fall through to the API.
+    }
+    return null;
 }
 
 export async function getMealById(id, signal) {
-    const cached = recipeCache.get(id);
+    signal?.throwIfAborted();
+    const cached = recipeCache.get(id)?.recipe;
     if (cached) return cached;
+
+    const navigationMeal = readNavigationRecipe();
+    if (navigationMeal?.idMeal.trim() === id) return rememberRecipe(navigationMeal);
 
     const meals = await requestMeals('lookup', { i: id }, signal);
     const meal = meals.find(candidate => candidate.idMeal.trim() === id);

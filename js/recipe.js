@@ -1,4 +1,4 @@
-import { getMealById } from './api.js';
+import { getMealById, saveRecipeForNavigation } from './api.js';
 import { renderRecipe } from './recipe-view.js';
 
 const id = new URLSearchParams(location.search).get('id');
@@ -22,6 +22,7 @@ async function loadRecipe() {
             return;
         }
 
+        saveRecipeForNavigation(id);
         renderRecipe(recipe, meal);
         recipe.hidden = false;
         status.textContent = '';
@@ -30,6 +31,15 @@ async function loadRecipe() {
         status.textContent = 'Could not load the recipe.';
         retry.hidden = false;
     }
+}
+
+const cameFromRecipes = ['./', './index.html'].some(path => new URL(path, location.href).href === document.referrer);
+if (cameFromRecipes && history.length > 1) {
+    document.querySelector('#back-to-recipes').addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        history.back();
+    });
 }
 
 retry.addEventListener('click', loadRecipe);
