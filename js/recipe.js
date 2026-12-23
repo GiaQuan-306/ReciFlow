@@ -33,14 +33,24 @@ async function loadRecipe() {
     }
 }
 
+const backLink = document.querySelector('#back-to-recipes');
+const cameFromSaved = new URL('./saved.html', location.href).href === document.referrer;
 const cameFromRecipes = ['./', './index.html'].some(path => new URL(path, location.href).href === document.referrer);
-if (cameFromRecipes && history.length > 1) {
-    document.querySelector('#back-to-recipes').addEventListener('click', event => {
+
+if (cameFromSaved) {
+    backLink.href = './saved.html';
+    document.querySelector('#recipe-return-label').textContent = 'Back to Saved Recipes';
+    document.querySelector('#recipe-saved-link').hidden = true;
+}
+
+if ((cameFromRecipes || cameFromSaved) && history.length > 1) {
+    backLink.addEventListener('click', event => {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         history.back();
     });
 }
+
 
 retry.addEventListener('click', loadRecipe);
 loadRecipe();

@@ -10,7 +10,7 @@ function readRecord(key) {
         throw error;
     }
 
-    if (!record || key !== KEY_PREFIX + record.id || !/^\d+$/.test(record.id) ||
+    if (!record || typeof record.id !== 'string' || key !== KEY_PREFIX + record.id || !/^\d+$/.test(record.id) ||
         typeof record.name !== 'string' || !record.name.trim() || !Number.isFinite(record.savedAt)) {
         return null;
     }

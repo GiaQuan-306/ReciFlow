@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Browse the recipes you have saved in ReciFlow.">
+    <link rel="icon" type="image/png" sizes="32x32" href="./images/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="./images/favicon-16x16.png">
+    <link rel="icon" type="image/x-icon" href="./images/favicon.ico">
+    <link rel="preload" href="./styles/fonts/merriweather-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="./styles/style.css">
+    <title>Saved Recipes | ReciFlow</title>
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to saved recipes</a>
+    <header class="site-header">
+        <div class="page-shell header-content">
+            <div class="site-brand">
+                <a id="brand-name" href="./index.html">ReciFlow</a>
+                <p id="brand-slogan">Recipes Flow, Meal Decisions Go</p>
+            </div>
+            <a class="saved-recipes-link" href="./index.html">Browse Recipes</a>
+        </div>
+    </header>
+
+    <main class="page-shell main-content" id="main-content" tabindex="-1" aria-labelledby="saved-recipes-title">
+        <div class="results-heading saved-recipes-heading">
+            <h1 id="saved-recipes-title" tabindex="-1">Saved Recipes</h1>
+            <span class="results-count" id="saved-recipes-count" role="status"></span>
+        </div>
+        <p class="request-status" id="saved-recipes-status" role="status"></p>
+        <div class="meal-list" id="saved-meal-list"></div>
+    </main>
+
+    <script type="module" src="./js/saved-page.js"></script>
+</body>
+</html>

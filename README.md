@@ -10,6 +10,7 @@ ReciFlow is a recipe finder built with HTML, CSS, and vanilla JavaScript. Search
 - **Pick a meal.** Get a random recipe suggestion from TheMealDB.
 - **Open a recipe page.** Each recipe has a shareable URL and displays the photo, tags, ingredients, measurements, and instructions supplied by TheMealDB. **Back to Recipes** returns to the previous results when opened from the search page.
 - **Play a cooking video.** Recipes with a supported YouTube link show a video preview. The player loads after you select Play.
+- **Save recipes.** Bookmark a recipe from its card or detail page and revisit it under **Saved Recipes**. Saved entries stay in this browser's local storage.
 
 ## Run locally
 
@@ -42,6 +43,7 @@ Ingredient searches display the fields available in each summary. A recipe can s
 | [`recipe.html`](recipe.html), [`js/recipe.js`](js/recipe.js) | Recipe route, loading, and retry states |
 | [`js/views.js`](js/views.js), [`js/recipe-view.js`](js/recipe-view.js) | Recipe cards, labels, and detail rendering |
 | [`js/api.js`](js/api.js) | TheMealDB requests, data normalization, and recipe caching |
+| [`saved.html`](saved.html), [`js/saved-page.js`](js/saved-page.js), [`js/saved-recipes.js`](js/saved-recipes.js) | Saved recipe library and browser storage |
 | [`styles/`](styles/), [`images/`](images/) | Page styles, self-hosted font, and interface icons |
 
 ## License

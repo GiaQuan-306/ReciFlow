@@ -109,6 +109,41 @@ button {
     white-space: nowrap;
 }
 
+.header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .5rem;
+    padding-block: .5rem;
+}
+
+.site-brand a, .saved-recipes-link {
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.saved-recipes-link {
+    display: inline-flex;
+    min-height: 2.25rem;
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: .5rem;
+    padding: .3rem .7rem;
+    font-size: .8125rem;
+    font-weight: 700;
+}
+
+.saved-recipes-link:hover {
+    background: var(--tint);
+}
+
+.saved-recipes-heading h1 {
+    font-size: clamp(1.5rem, 2.75vw, 2rem);
+    line-height: 1.25;
+}
+
+
 .main-content {
     padding-block: 2.5rem;
 }
