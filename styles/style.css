@@ -109,6 +109,58 @@ button {
     white-space: nowrap;
 }
 
+.header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .5rem;
+    padding-block: .5rem;
+}
+
+.site-brand a, .saved-recipes-link {
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.saved-recipes-link {
+    display: inline-flex;
+    min-height: 2.25rem;
+    align-items: center;
+    gap: .45rem;
+    border: 1px solid var(--border);
+    border-radius: .5rem;
+    padding: .3rem .7rem;
+    font-size: .8125rem;
+    font-weight: 700;
+}
+
+.saved-recipes-link:hover {
+    background: var(--tint);
+}
+
+.saved-recipes-badge {
+    position: relative;
+    display: inline-grid;
+    flex: none;
+    min-width: 1.25rem;
+    min-height: 1.25rem;
+    place-items: center;
+    border-radius: 999px;
+    padding-inline: .3rem;
+    background: var(--accent);
+    color: #fff;
+    font-size: .75rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.saved-recipes-heading h1 {
+    font-size: clamp(1.5rem, 2.75vw, 2rem);
+    line-height: 1.25;
+}
+
+
 .main-content {
     padding-block: 2.5rem;
 }
@@ -373,6 +425,143 @@ button {
     box-shadow: 0 4px 15px #60412b12;
 }
 
+.meal-card-item {
+    position: relative;
+    min-width: 0;
+}
+
+.meal-card-item > .meal-card {
+    height: 100%;
+}
+
+.save-recipe-button {
+    display: inline-flex;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    border: 1px solid var(--border);
+    border-radius: .75rem;
+    padding: .4rem .65rem;
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.save-recipe-button:hover {
+    background: var(--tint);
+}
+
+.save-recipe-button[aria-pressed='true'] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+}
+
+.save-recipe-button[aria-pressed='true']:hover {
+    background: var(--accent-hover);
+}
+
+.save-recipe-icon {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+}
+
+.save-sparks {
+    position: absolute;
+    z-index: 1;
+    inset: 50% auto auto 50%;
+    width: 3rem;
+    height: 3rem;
+    pointer-events: none;
+    background:
+        radial-gradient(circle, #f5cf8b 42%, transparent 55%) 50% 1% / 7px 7px,
+        radial-gradient(circle, #b6cba1 42%, transparent 55%) 89% 16% / 6px 6px,
+        radial-gradient(circle, #f5cf8b 42%, transparent 55%) 100% 62% / 6px 6px,
+        radial-gradient(circle, #aac39b 42%, transparent 55%) 70% 98% / 7px 7px,
+        radial-gradient(circle, #eab190 42%, transparent 55%) 18% 89% / 6px 6px,
+        radial-gradient(circle, #b6cba1 42%, transparent 55%) 1% 40% / 7px 7px;
+    background-repeat: no-repeat;
+}
+
+.save-sparks-small {
+    width: 2.15rem;
+    height: 2.15rem;
+}
+
+.removal-particles {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    pointer-events: none;
+}
+
+.removal-particles span {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: .875rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #497152;
+    box-shadow: 0 0 0 1px #fff8ee;
+}
+
+.removal-particles span:nth-child(3n + 2) {
+    width: 1rem;
+    border-radius: 3px;
+    background: #bc653e;
+    rotate: 30deg;
+}
+
+.removal-particles span:nth-child(3n) {
+    width: .7rem;
+    background: #b68929;
+}
+
+.meal-card-item.is-removing {
+    pointer-events: none;
+}
+
+.meal-card-item.is-bursting > :is(.meal-card, .save-recipe-button) {
+    opacity: 0;
+}
+
+.save-recipe-button svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-linejoin: round;
+    stroke-width: 2;
+}
+
+.save-recipe-button[aria-pressed='true'] svg {
+    fill: currentColor;
+}
+
+.meal-card-item > .save-recipe-button {
+    position: absolute;
+    inset-block-start: .65rem;
+    inset-inline-start: .65rem;
+}
+
+.save-recipe-feedback:not(:empty) {
+    position: fixed;
+    z-index: 2;
+    inset: auto 1rem 1rem auto;
+    max-width: min(24rem, calc(100% - 2rem));
+    padding: .55rem .85rem;
+    border: 1px solid var(--border);
+    border-radius: .75rem;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 4px 15px #60412b24;
+    pointer-events: none;
+}
+
 .card-photo {
     position: relative;
     display: block;
@@ -430,10 +619,13 @@ button {
     color: #fff;
 }
 
+.featured-card-item {
+    grid-column: span 2;
+}
+
 .featured-card {
     display: grid;
     min-height: 13rem;
-    grid-column: span 2;
     grid-template-columns: 5fr 7fr;
 }
 
@@ -513,9 +705,12 @@ button {
         grid-template-columns: minmax(0, 1fr);
     }
 
+    .featured-card-item {
+        grid-column: auto;
+    }
+
     .featured-card {
         display: flex;
-        grid-column: auto;
         flex-direction: column;
     }
 

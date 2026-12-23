@@ -1,3 +1,4 @@
+import { createSaveRecipeButton, savedRecipeIds } from './save-recipe-control.js';
 import { mealImage, mealLabels, textElement, youtubeEmbedUrl } from './views.js';
 
 function recipeVideo(meal) {
@@ -88,7 +89,10 @@ export function renderRecipe(container, meal) {
 
     const title = textElement('h1', meal.name);
     title.id = 'meal-name';
-    header.append(title);
+    const titleRow = document.createElement('div');
+    titleRow.className = 'recipe-title-row';
+    titleRow.append(title, createSaveRecipeButton(meal, savedRecipeIds().has(meal.id), true));
+    header.append(titleRow);
     const count = meal.ingredients.length;
     if (count) {
         header.append(textElement('p', count + (count === 1 ? ' ingredient' : ' ingredients'), 'recipe-summary'));
