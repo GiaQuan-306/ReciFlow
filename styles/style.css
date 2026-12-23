@@ -373,6 +373,78 @@ button {
     box-shadow: 0 4px 15px #60412b12;
 }
 
+.meal-card-item {
+    position: relative;
+    min-width: 0;
+}
+
+.meal-card-item > .meal-card {
+    height: 100%;
+}
+
+.save-recipe-button {
+    display: inline-flex;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    border: 1px solid var(--border);
+    border-radius: .75rem;
+    padding: .4rem .65rem;
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.save-recipe-button:hover {
+    background: var(--tint);
+}
+
+.save-recipe-button[aria-pressed='true'] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+}
+
+.save-recipe-button[aria-pressed='true']:hover {
+    background: var(--accent-hover);
+}
+
+.save-recipe-button svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-linejoin: round;
+    stroke-width: 2;
+}
+
+.save-recipe-button[aria-pressed='true'] svg {
+    fill: currentColor;
+}
+
+.meal-card-item > .save-recipe-button {
+    position: absolute;
+    inset-block-start: .65rem;
+    inset-inline-start: .65rem;
+}
+
+.save-recipe-feedback:not(:empty) {
+    position: fixed;
+    z-index: 2;
+    inset: auto 1rem 1rem auto;
+    max-width: min(24rem, calc(100% - 2rem));
+    padding: .55rem .85rem;
+    border: 1px solid var(--border);
+    border-radius: .75rem;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 4px 15px #60412b24;
+    pointer-events: none;
+}
+
 .card-photo {
     position: relative;
     display: block;
@@ -430,10 +502,13 @@ button {
     color: #fff;
 }
 
+.featured-card-item {
+    grid-column: span 2;
+}
+
 .featured-card {
     display: grid;
     min-height: 13rem;
-    grid-column: span 2;
     grid-template-columns: 5fr 7fr;
 }
 
@@ -513,9 +588,12 @@ button {
         grid-template-columns: minmax(0, 1fr);
     }
 
+    .featured-card-item {
+        grid-column: auto;
+    }
+
     .featured-card {
         display: flex;
-        grid-column: auto;
         flex-direction: column;
     }
 

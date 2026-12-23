@@ -1,3 +1,5 @@
+import { createSaveRecipeButton, savedRecipeIds } from './save-recipe-control.js';
+
 const MAX_MEAL_LABELS = 4;
 
 export function textElement(tag, text, className) {
@@ -102,9 +104,10 @@ export function mealLabels(meal) {
 }
 
 
-export function renderMeals(container, meals) {
+export function renderMeals(container, meals, { showFeatured = true } = {}) {
+    const saved = savedRecipeIds();
     const cards = meals.map((meal, index) => {
-        const featured = meals.length > 1 && index < 2;
+        const featured = showFeatured && meals.length > 1 && index < 2;
         const card = document.createElement('a');
         card.href = './recipe.html?' + new URLSearchParams({ id: meal.id });
         card.className = featured ? 'meal-card featured-card' : 'meal-card';
@@ -135,7 +138,10 @@ export function renderMeals(container, meals) {
         }
 
         card.append(photo, content);
-        return card;
+        const item = document.createElement('div');
+        item.className = featured ? 'meal-card-item featured-card-item' : 'meal-card-item';
+        item.append(card, createSaveRecipeButton(meal, saved.has(meal.id)));
+        return item;
     });
     container.replaceChildren(...cards);
 }
