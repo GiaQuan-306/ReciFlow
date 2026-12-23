@@ -40,8 +40,9 @@ const cameFromRecipes = ['./', './index.html'].some(path => new URL(path, locati
 if (cameFromSaved) {
     backLink.href = './saved.html';
     document.querySelector('#recipe-return-label').textContent = 'Back to Saved Recipes';
-    document.querySelector('#recipe-return-count').hidden = false;
-    document.querySelector('#recipe-saved-link').hidden = true;
+    const savedLink = document.querySelector('#recipe-saved-link');
+    backLink.append(savedLink.querySelector('[data-saved-recipes-count]'));
+    savedLink.hidden = true;
 }
 
 if ((cameFromRecipes || cameFromSaved) && history.length > 1) {

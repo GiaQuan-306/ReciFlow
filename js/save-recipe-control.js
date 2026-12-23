@@ -69,7 +69,9 @@ export function createSaveRecipeButton(meal, saved, withText = false) {
 function syncSavedRecipes() {
     const saved = savedRecipeIds();
     for (const count of document.querySelectorAll('[data-saved-recipes-count]')) {
-        count.textContent = String(saved.size);
+        const label = saved.size ? String(saved.size) : '';
+        if (count.textContent !== label) count.textContent = label;
+        count.hidden = saved.size === 0;
     }
     for (const button of document.querySelectorAll('[data-save-recipe-id]')) {
         updateButton(button, saved.has(button.dataset.saveRecipeId));
