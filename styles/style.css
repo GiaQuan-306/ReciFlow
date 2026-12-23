@@ -492,6 +492,43 @@ button {
     height: 2.15rem;
 }
 
+.removal-particles {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    pointer-events: none;
+}
+
+.removal-particles span {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: .875rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #497152;
+    box-shadow: 0 0 0 1px #fff8ee;
+}
+
+.removal-particles span:nth-child(3n + 2) {
+    width: 1rem;
+    border-radius: 3px;
+    background: #bc653e;
+    rotate: 30deg;
+}
+
+.removal-particles span:nth-child(3n) {
+    width: .7rem;
+    background: #b68929;
+}
+
+.meal-card-item.is-removing {
+    pointer-events: none;
+}
+
+.meal-card-item.is-bursting > :is(.meal-card, .save-recipe-button) {
+    opacity: 0;
+}
+
 .save-recipe-button svg {
     width: 1.125rem;
     height: 1.125rem;

@@ -33,13 +33,28 @@ function showFeedback(message) {
     feedbackTimer = setTimeout(() => { feedback.textContent = ''; }, 3000);
 }
 
-function animateSave(element, target, gentle = false) {
+export function canAnimateRecipe(element) {
+    return typeof element.animate === 'function' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function burstRecipeParticles(element, variant, duration) {
     const sparks = document.createElement('span');
-    sparks.className = gentle ? 'save-sparks save-sparks-small' : 'save-sparks';
+    sparks.className = variant ? 'save-sparks save-sparks-' + variant : 'save-sparks';
     sparks.setAttribute('aria-hidden', 'true');
     element.querySelector('.save-sparks')?.remove();
     element.append(sparks);
 
+    const frames = [
+        { transform: 'translate(-50%, -50%) scale(.38)', opacity: .95 },
+        { transform: 'translate(-50%, -50%) scale(1)', opacity: 0 },
+    ];
+    const burst = sparks.animate(frames, { duration, easing: 'ease-out' });
+    const cleanup = () => sparks.remove();
+    return burst.finished.then(cleanup, cleanup);
+}
+
+
+function animateSave(element, target, gentle = false) {
     bounces.get(target)?.cancel();
     const bounce = target.animate([
         { transform: 'scale(1)' },
@@ -48,16 +63,12 @@ function animateSave(element, target, gentle = false) {
         { transform: 'scale(1)' },
     ], { duration: gentle ? 270 : 340, easing: 'ease-out' });
     bounces.set(target, bounce);
-
-    const burst = sparks.animate([
-        { transform: 'translate(-50%, -50%) scale(.38)', opacity: .95 },
-        { transform: 'translate(-50%, -50%) scale(1)', opacity: 0 },
-    ], { duration: gentle ? 300 : 390, easing: 'ease-out' });
-    burst.onfinish = () => sparks.remove();
+    burstRecipeParticles(element, gentle ? 'small' : '', gentle ? 300 : 390);
 }
 
+
 function playSaveMotion(icon) {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !icon.animate) return;
+    if (!canAnimateRecipe(icon)) return;
 
     animateSave(icon, icon.querySelector('svg'));
     const badge = document.querySelector('[data-saved-recipes-count]:not([hidden])');
@@ -92,6 +103,8 @@ export function createSaveRecipeButton(meal, saved, withText = false) {
     updateButton(button, saved);
 
     button.addEventListener('click', () => {
+        if (button.getAttribute('aria-disabled') === 'true') return;
+
         let isSaved;
         try {
             isSaved = toggleSavedRecipe(meal);

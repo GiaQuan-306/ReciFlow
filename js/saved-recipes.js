@@ -53,7 +53,7 @@ export function toggleSavedRecipe(meal) {
     } else {
         localStorage.removeItem(key);
     }
-    window.dispatchEvent(new Event(CHANGE_EVENT));
+    window.dispatchEvent(new CustomEvent(CHANGE_EVENT, { detail: { id, saved } }));
     return saved;
 }
 
