@@ -140,6 +140,7 @@ button {
 }
 
 .saved-recipes-badge {
+    position: relative;
     display: inline-grid;
     flex: none;
     min-width: 1.25rem;
@@ -461,6 +462,34 @@ button {
 
 .save-recipe-button[aria-pressed='true']:hover {
     background: var(--accent-hover);
+}
+
+.save-recipe-icon {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+}
+
+.save-sparks {
+    position: absolute;
+    z-index: 1;
+    inset: 50% auto auto 50%;
+    width: 3rem;
+    height: 3rem;
+    pointer-events: none;
+    background:
+        radial-gradient(circle, #f5cf8b 42%, transparent 55%) 50% 1% / 7px 7px,
+        radial-gradient(circle, #b6cba1 42%, transparent 55%) 89% 16% / 6px 6px,
+        radial-gradient(circle, #f5cf8b 42%, transparent 55%) 100% 62% / 6px 6px,
+        radial-gradient(circle, #aac39b 42%, transparent 55%) 70% 98% / 7px 7px,
+        radial-gradient(circle, #eab190 42%, transparent 55%) 18% 89% / 6px 6px,
+        radial-gradient(circle, #b6cba1 42%, transparent 55%) 1% 40% / 7px 7px;
+    background-repeat: no-repeat;
+}
+
+.save-sparks-small {
+    width: 2.15rem;
+    height: 2.15rem;
 }
 
 .save-recipe-button svg {
