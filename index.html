@@ -47,11 +47,16 @@
             </form>
 
             <form class="search-area search-ingredient hidden">
-                <label class="search-field">
-                    <span class="visually-hidden">Ingredient</span>
+                <div class="search-field">
+                    <label class="visually-hidden" for="search-input-ingre">Ingredient</label>
                     <span class="search-icon" aria-hidden="true"></span>
-                    <input type="search" id="search-input-ingre" placeholder="Try Chicken, Garlic, Chickpeas..." required>
-                </label>
+                    <input type="text" id="search-input-ingre" placeholder="Try Chicken, Garlic, Chickpeas..."
+                           role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ingredient-suggestions"
+                           autocomplete="off" enterkeyhint="search" required>
+                    <ul class="ingredient-suggestions" id="ingredient-suggestions" role="listbox"
+                        aria-label="Ingredient suggestions" hidden></ul>
+                    <span class="visually-hidden" id="ingredient-suggestion-status" role="status"></span>
+                </div>
                 <button class="action-button" id="btn-search-ingre-action" type="submit">Search Recipes</button>
             </form>
 

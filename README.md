@@ -6,7 +6,7 @@ ReciFlow is a recipe finder built with HTML, CSS, and vanilla JavaScript. Search
 
 ## Features
 
-- **Search by name or ingredient.** Enter a dish or ingredient, or select Chicken, Garlic, Salmon, or Chickpeas from the quick pantry filters.
+- **Search by name or ingredient.** Enter a dish or ingredient, or select a quick pantry filter. By Ingredient suggests matching names from the TheMealDB catalogue as you type.
 - **Pick a meal.** Get a random recipe suggestion from TheMealDB.
 - **Open a recipe page.** Each recipe has a shareable URL and displays the photo, tags, ingredients, measurements, and instructions supplied by TheMealDB. **Back to Recipes** returns to the previous results when opened from the search page.
 - **Play a cooking video.** Recipes with a supported YouTube link show a video preview. The player loads after you select Play.
@@ -30,6 +30,7 @@ Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). For a direct recipe link,
 | --- | --- |
 | Search by meal name | `search.php?s=<name>` |
 | Filter by a single ingredient | `filter.php?i=<ingredient>` |
+| Load the ingredient catalogue | `list.php?i=list` |
 | Pick a random meal | `random.php` |
 | Look up a recipe by ID | `lookup.php?i=<id>` |
 
@@ -43,6 +44,7 @@ Ingredient searches display the fields available in each summary. A recipe can s
 | [`recipe.html`](recipe.html), [`js/recipe.js`](js/recipe.js) | Recipe route, loading, and retry states |
 | [`js/views.js`](js/views.js), [`js/recipe-view.js`](js/recipe-view.js) | Recipe cards, labels, and detail rendering |
 | [`js/api.js`](js/api.js) | TheMealDB requests, data normalization, and recipe caching |
+| [`js/ingredient-suggestions.js`](js/ingredient-suggestions.js) | Debounced ingredient suggestions and keyboard navigation |
 | [`saved.html`](saved.html), [`js/saved-page.js`](js/saved-page.js), [`js/saved-recipes.js`](js/saved-recipes.js) | Saved recipe library and browser storage |
 | [`styles/`](styles/), [`images/`](images/) | Page styles, self-hosted font, and interface icons |
 
