@@ -1,4 +1,5 @@
 import { randomMeals, searchMealsByName, searchMealsByIngredient, getMealById, saveRecipeForNavigation } from './api.js';
+import { bindIngredientSuggestions } from './ingredient-suggestions.js';
 import { renderMeals } from './views.js';
 
 const mealList = document.querySelector('#meal-list');
@@ -18,6 +19,8 @@ const controls = {
     random: { panel: document.querySelector('.random-area'), button: document.querySelector('#btn-random') },
 };
 
+const dismissIngredientSuggestions = bindIngredientSuggestions(controls.ingredient.panel);
+
 let activeMode = 'name';
 let resultsRequest;
 
@@ -29,6 +32,7 @@ function setStatus(status, retryButton, message, retry) {
 
 function setMode(mode) {
     if (mode === activeMode) return;
+    dismissIngredientSuggestions();
     controls[activeMode].panel.classList.add('hidden');
     controls[activeMode].button.setAttribute('aria-pressed', 'false');
     controls[mode].panel.classList.remove('hidden');
@@ -105,6 +109,7 @@ function showRandom(id) {
 }
 
 function showSearch(query, mode, pantryIngredient) {
+    if (mode === 'ingredient') dismissIngredientSuggestions();
     const searchMeals = mode === 'name' ? searchMealsByName : searchMealsByIngredient;
     loadResults({
         mode,

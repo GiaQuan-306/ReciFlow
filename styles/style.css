@@ -281,6 +281,37 @@ button {
     opacity: 1;
 }
 
+.ingredient-suggestions {
+    position: absolute;
+    z-index: 3;
+    inset: calc(100% + .35rem) 0 auto;
+    max-height: 16rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin: 0;
+    padding: .35rem;
+    border: 1px solid var(--border);
+    border-radius: .75rem;
+    background: var(--surface);
+    box-shadow: 0 .35rem 1rem #60412b24;
+    list-style: none;
+}
+
+.ingredient-suggestions li {
+    display: flex;
+    min-height: 2.5rem;
+    align-items: center;
+    border-radius: .5rem;
+    padding: .45rem .75rem;
+    cursor: pointer;
+}
+
+.ingredient-suggestions li:hover,
+.ingredient-suggestions li[aria-selected='true'] {
+    background: var(--tint);
+    color: var(--ink);
+}
+
 .search-icon {
     position: absolute;
     inset: 50% auto auto 1rem;
